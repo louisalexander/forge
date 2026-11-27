@@ -303,7 +303,14 @@ back_inset  = 12;
 // Holes scaled below this by the grade and fade are dropped rather than drawn. It has to be
 // well above zero or the boundary of a faded field trails off in faint specks instead of
 // ending, which is exactly the noise the fade was meant to remove.
-cell_min    = 0.45;
+//
+// 0.52 is picked from the measured distribution, not by eye. At the apex of the back oval the
+// lattice leaves exactly one hole, scaled 0.453, with its neighbours already outside the
+// ellipse -- it printed as a lone dot half the size of anything near it. The next hole up on
+// that panel is 0.781, and the smallest hole on a side panel that is worth keeping (they are
+// what taper the field into the swept edge) is 0.593. So anything in 0.453 to 0.593 drops the
+// orphan and keeps the taper; 0.52 sits in the middle of that window.
+cell_min    = 0.52;
 grade_lo    = cold_test ? 1.0 : 0.78;
 // Expressed as a share of the field's own height rather than a fixed number of millimetres, so
 // the band scales with the panel instead of eating a short wall alive. The full bin's field is
@@ -563,7 +570,7 @@ module label_recess() {
 // but in a wall its roof edges fall to 30 degrees and droop -- measured, that put 11.7% of the
 // wall surface below 45 degrees and dropped 22 m of extrusion to the slicer's 10 mm/s
 // "unsupported" speed. See DESIGN.md.
-module hex_grid(w, h, af = hex_af, web = hex_web, turn = 90, style = true, oval = false) {
+module hex_grid(w, h, af = hex_af, web = hex_web, turn = 90, style = true, oval = false, swept = false) {
     R  = af / sqrt(3);              // circumradius
     p  = af + web;                  // centre to centre
     dy = p * sqrt(3) / 2;
@@ -576,7 +583,7 @@ module hex_grid(w, h, af = hex_af, web = hex_web, turn = 90, style = true, oval 
         let (lx = i * p + (j % 2 != 0 ? p / 2 : 0), ly = j * dy,
              sx = lx * cos(turn) - ly * sin(turn),
              sy = lx * sin(turn) + ly * cos(turn),
-             s  = style ? cell_scale(sx, sy + height / 2, w, h, oval) : 1)
+             s  = style ? cell_scale(sx, sy + height / 2, w, h, oval, swept) : 1)
             if (s > cell_min)
                 translate([sx, sy]) rotate(turn + 30) circle(r = R * s, $fn = 6);
 }
@@ -599,7 +606,20 @@ function back_y1() = height - back_inset;
 function back_yc() = (back_y0() + back_y1()) / 2;
 function back_yr() = min((back_y1() - back_y0()) / 2, back_xr() / back_ar);
 
-function cell_scale(px, py, w, h, oval = false) =
+// The side panel's top boundary is not a line, it is the swept edge, and the field is that
+// curve inset perpendicular by side_margin. A hole near the slope is far from every rectangle
+// edge, so the rectangular fade leaves it full size and the panel outline cuts it in half --
+// the teardrops visible along the slope. These two give cell_scale the real boundary.
+function sweep_z(y) =
+    let (t = min(1, max(0, (y - y_front - wall) / (slope_run - wall))))
+    front_h + (height - front_h) * t * t * (3 - 2 * t);
+
+// d/dy of the above, for turning a vertical gap into a perpendicular one.
+function sweep_slope(y) =
+    let (t = min(1, max(0, (y - y_front - wall) / (slope_run - wall))))
+    (height - front_h) * 6 * t * (1 - t) / (slope_run - wall);
+
+function cell_scale(px, py, w, h, oval = false, swept = false) =
     let (xr = max(1, w / 2 - corner_r - side_margin),   // half-width of the field
          y0 = floor_t + hex_base + side_margin,         // its foot
          y1 = max(y0 + 1, height - side_margin),        // its top, at the back
@@ -608,10 +628,14 @@ function cell_scale(px, py, w, h, oval = false) =
          u  = min(1, max(0, (py - y0) / (y1 - y0))),
          g  = grade_lo + (1 - grade_lo) * u * u * (3 - 2 * u),
          r  = pow(pow(abs(px / xr), back_n) + pow(abs((py - yc) / yr), back_n), 1 / back_n),
+         // perpendicular distance in from the swept edge, less the frame it is inset by
+         ds = (sweep_z(px) - py) / sqrt(1 + pow(sweep_slope(px), 2)) - side_margin,
+         es = (!swept || fade_run <= 0) ? 0 : max(0, 1 - ds / fade_run),
          e  = fade_run <= 0 ? 0
               : oval
               ? max(0, 1 - (1 - r) * yr / fade_run)
-              : max(max(0, 1 - (xr - abs(px)) / fade_run),
+              : max(es,
+                    max(0, 1 - (xr - abs(px)) / fade_run),
                     max(0, 1 - (py - y0) / fade_run),
                     max(0, 1 - (y1 - py) / fade_run)),
          t  = min(1, max(0, e)),
@@ -620,7 +644,7 @@ function cell_scale(px, py, w, h, oval = false) =
 
 // Slots at alternating +/-45 degrees, banded up the panel. Every ligament runs on a diagonal and
 // nothing in it is horizontal, so it carries in both directions and has no roof to bridge.
-module chevron_grid(w, h, af, web, turn, style = true, oval = false) {
+module chevron_grid(w, h, af, web, turn, style = true, oval = false, swept = false) {
     p    = af + web;
     len  = 3 * p - web;
     band = len * 0.72;                      // how tall one stripe of same-handed slots is
@@ -630,7 +654,7 @@ module chevron_grid(w, h, af, web, turn, style = true, oval = false) {
         let (dir = (j % 2 == 0 ? 1 : -1),
              cx  = i * p * 1.45 + (j % 2 != 0 ? p * 0.72 : 0),
              cy  = j * band,
-             s   = style ? cell_scale(cx, cy + height / 2, w, h, oval) : 1)
+             s   = style ? cell_scale(cx, cy + height / 2, w, h, oval, swept) : 1)
             if (s > cell_min)
                 rotate(turn - 90) translate([cx, cy]) rotate(dir * 45)
                     hull() for (sx = [-1, 1])
@@ -641,7 +665,7 @@ module chevron_grid(w, h, af, web, turn, style = true, oval = false) {
 // then stands at 45 degrees to horizontal, which is exactly the slicer's limit: no flat roof to
 // bridge and nothing below the unsupported angle. The web is p - af measured across the flats of
 // the square, same as the hexagon's.
-module diamond_grid(w, h, af, web, turn, style = true, oval = false) {
+module diamond_grid(w, h, af, web, turn, style = true, oval = false, swept = false) {
     p = af + web;
     n = ceil(max(w, h) * 1.5 / p / 2) + 2;
     a = turn + 45;
@@ -653,7 +677,7 @@ module diamond_grid(w, h, af, web, turn, style = true, oval = false) {
     e2 = [-p * sin(a), p * cos(a)];
     for (j = [-n : n], i = [-n : n])
         let (c = i * e1 + j * e2,
-             s = style ? cell_scale(c[0], c[1] + height / 2, w, h, oval) : 1)
+             s = style ? cell_scale(c[0], c[1] + height / 2, w, h, oval, swept) : 1)
             if (s > cell_min)
             let (asp = style ? cell_aspect : 1)
                 translate([c[0], c[1] * asp])
@@ -665,7 +689,7 @@ module diamond_grid(w, h, af, web, turn, style = true, oval = false) {
 // approach, as everywhere else, but a circle leaves the lattice's corners filled, so this is the
 // least open of the four at equal pitch -- and the extra material is exactly where a horizontal
 // cut goes looking.
-module round_grid(w, h, af, web, turn, style = true, oval = false) {
+module round_grid(w, h, af, web, turn, style = true, oval = false, swept = false) {
     p  = af + web;
     dy = p * sqrt(3) / 2;
     nx = ceil(max(w, h) / p / 2) + 2;
@@ -674,7 +698,7 @@ module round_grid(w, h, af, web, turn, style = true, oval = false) {
         let (lx = i * p + (j % 2 != 0 ? p / 2 : 0), ly = j * dy,
              sx = lx * cos(turn) - ly * sin(turn),
              sy = lx * sin(turn) + ly * cos(turn),
-             s  = style ? cell_scale(sx, sy + height / 2, w, h, oval) : 1)
+             s  = style ? cell_scale(sx, sy + height / 2, w, h, oval, swept) : 1)
             if (s > cell_min)
                 translate([sx, sy]) circle(d = af * s, $fn = 32);
 }
@@ -697,12 +721,13 @@ module slot_grid(w, h, af, web, turn) {
 // One entry point, so every panel and the floor pick up wall_pattern together.
 // style = false opts a panel out of cell_aspect/grade_lo/fade_run. The floor uses it: those
 // modifiers are written in terms of "up the wall", and the floor has no up.
-module cell_grid(w, h, af = hex_af, web = hex_web, turn = 90, style = true, oval = false) {
-    if      (wall_pattern == "diamond") diamond_grid(w, h, af, web, turn, style, oval);
-    else if (wall_pattern == "round")   round_grid(w, h, af, web, turn, style, oval);
+module cell_grid(w, h, af = hex_af, web = hex_web, turn = 90, style = true, oval = false,
+                 swept = false) {
+    if      (wall_pattern == "diamond") diamond_grid(w, h, af, web, turn, style, oval, swept);
+    else if (wall_pattern == "round")   round_grid(w, h, af, web, turn, style, oval, swept);
     else if (wall_pattern == "slot")    slot_grid(w, h, af, web, turn);
-    else if (wall_pattern == "chevron") chevron_grid(w, h, af, web, turn, style, oval);
-    else                                hex_grid(w, h, af, web, turn, style, oval);
+    else if (wall_pattern == "chevron") chevron_grid(w, h, af, web, turn, style, oval, swept);
+    else                                hex_grid(w, h, af, web, turn, style, oval, swept);
 }
 
 // Side wall silhouette in (y, z), inset by side_margin.
@@ -745,15 +770,18 @@ module back_panel() {
 
 // Clip the grid to a panel, then open it (erode, dilate) so part-hexes at the edge drop out
 // instead of printing as slivers. It also rounds the hex corners, which extrudes more cleanly.
-module perforation(w, h, open = hex_open, turn = 90, style = true, oval = false) {
+module perforation(w, h, open = hex_open, turn = 90, style = true, oval = false,
+                   swept = false) {
     offset(r = open, $fn = 12) offset(r = -open, $fn = 12) intersection() {
-        translate([0, height / 2]) cell_grid(w, h, turn = turn, style = style, oval = oval);
+        translate([0, height / 2])
+            cell_grid(w, h, turn = turn, style = style, oval = oval, swept = swept);
         children();
     }
 }
 
 module hex_cuts() {
-    if (side_hex) yz_extrude(width + 40) perforation(depth, height, turn = side_turn) side_panel();
+    if (side_hex) yz_extrude(width + 40)
+        perforation(depth, height, turn = side_turn, swept = true) side_panel();
     translate([0, depth / 2 - wall / 2, 0])
         xz_extrude(wall + 6) perforation(width, height, turn = back_turn, oval = back_oval)
             back_panel();
@@ -1228,7 +1256,7 @@ else if (part == "divider_check")     intersection() { bin(); divider_body(); }
 else if (part == "divider")           divider();
 else if (part == "divider_body")      divider_body();
 else if (part == "side_holes")
-    perforation(depth, height, turn = side_turn) side_panel();
+    perforation(depth, height, turn = side_turn, swept = true) side_panel();
 else if (part == "back_down")         back_down() bin();
 else if (part == "stack_check")       stack_check();
 else if (part == "stack_test_top")    stack_test_top();

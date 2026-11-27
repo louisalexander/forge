@@ -88,7 +88,7 @@ the overall goes back to 248.35 mm.
 
 | File | What it is |
 |---|---|
-| `freezer_bin_print.3mf` | The bin, placed, with the P2S / SUNLU PETG 2.0 profile embedded. **372 g, 8 h 57 m.** |
+| `freezer_bin_print.3mf` | The bin, placed, with the P2S / SUNLU PETG 2.0 profile embedded. **373 g, 8 h 54 m.** |
 | `freezer_bin_mini_print.3mf` | **Two minis on one plate**, on their backs. **607 g, 14 h 04 m.** |
 | `freezer_bin_divider_print.3mf` | **Two dividers**, flat. **90 g, 1 h 48 m.** |
 | `freezer_bin_front_test_print.3mf` | Two front corners to snap, with and without the inside fillet. **84 g, 3 h 00 m.** |
@@ -163,7 +163,7 @@ decisions it was used for do not change, but the column is worth trusting now.
 | hex 24 / 7.2 / 2.4 | 306 N | 1038 N | 0.87× | 251 g | 7 h 34 m |
 | diamond 16 / 2.6 / 4.0 | 184 N | 1166 N | 6.8× | 279 g | 9 h 09 m |
 | round 11 / 2.6 / 4.0 | 184 N | 1546 N | 17.5× | 334 g | 10 h 44 m |
-| **round 16 / 2.6 / 4.0, solid floor — now** | **184 N** | **1122 N** | **6.8×** | **372 g** | **8 h 57 m** |
+| **round 16 / 2.6 / 4.0, solid floor — now** | **184 N** | **1122 N** | **6.8×** | **373 g** | **8 h 54 m** |
 
 The 4 mm wall wins ② and ③ outright — ③ because stiffness goes as `wall³`, a cube law. It loses ①,
 and it loses it on value: per extra gram over the open-sided 20/3.6/2.4 bin it buys 0.8 N of
@@ -199,7 +199,7 @@ it less.
 | `side_margin` | Weight | Time |
 |---|---|---|
 | 16 | 367 g | 9 h 09 m |
-| **22 (default)** | **372 g** | **8 h 57 m** |
+| **22 (default)** | **373 g** | **8 h 54 m** |
 
 Note which way that runs: the **wider** frame is both heavier and faster, and it is also the
 cheapest strength on the bin. See *The efficient frontier* below.
@@ -298,7 +298,7 @@ uniform case, and ② cannot drop below the 1122 N the plain round field measure
 | both | 313.06 g | 8 h 57 m | 460.8 |
 | the above, with the back panel an oval | 314.86 g | 8 h 50 m | 465.9 |
 | the above, on an 11 mm cell | 333.46 g | 10 h 44 m | 471.0 |
-| **the above, back to 16 mm with a solid floor — now** | **371.98 g** | **8 h 57 m** | **571.0** |
+| **the above, back to 16 mm with a solid floor — now** | **372.74 g** | **8 h 54 m** | **571.6** |
 
 **17.4 g, and 29 minutes back.** The weight is the fade converting a ring of holes next to the
 frame into solid wall; the time runs the other way because solid wall has no hole outlines to
@@ -426,7 +426,7 @@ cuts all four off at the rim. The front pair ends up about 60 mm tall and the ba
 | the above, round holes graded and faded | 313.06 g | 8 h 57 m | 460.8 |
 | the above, with the back panel an oval | 314.86 g | 8 h 50 m | 465.9 |
 | the above, on an 11 mm cell | 333.46 g | 10 h 44 m | 471.0 |
-| **the above, back to 16 mm with a solid floor — now** | **371.98 g** | **8 h 57 m** | **571.0** |
+| **the above, back to 16 mm with a solid floor — now** | **372.74 g** | **8 h 54 m** | **571.6** |
 
 Sixteen cm³ more solid material than the scoop alone, for **1.8 g and ten minutes** — and at the
 time that landed within half a gram and one minute of the bin that broke. Most of the fillet is
@@ -493,7 +493,7 @@ What it does instead is *sag*, about 2 mm at the centre when perforated, and sag
 |---|---|---|---|
 | perforated, 4 mm | 1.00× | 324 g | 9 h 23 m |
 | perforated, 5 mm | 1.95× | 338 g | 10 h 51 m |
-| **solid, 4 mm — now** | **2.08×** | **372 g** | **8 h 57 m** |
+| **solid, 4 mm — now** | **2.08×** | **373 g** | **8 h 54 m** |
 | solid, 5 mm | 4.06× | 379 g | 9 h 02 m |
 
 A **solid 4 mm floor is stiffer than a perforated 5 mm one**, which is why `floor_t` is back at 4:
@@ -545,7 +545,7 @@ project's own P2S profile:
 
 | | Weight | Time | Layers |
 |---|---|---|---|
-| the full-size bin, flat — what ships | 371.98 g | 8 h 57 m | 650 |
+| the full-size bin, flat — what ships | 372.74 g | 8 h 54 m | 650 |
 | one mini, flat on its floor | 306.31 g | 6 h 45 m | 492 |
 | one mini, on its back | 303.38 g | 7 h 05 m | 1038 |
 | **two minis, on their backs, one plate** | **606.68 g** | **14 h 04 m** | 1038 |
@@ -768,7 +768,7 @@ the full table.
 | the above, round holes graded and faded | 8 h 57 m | 313 g |
 | the above, with the back panel an oval | 8 h 50 m | 315 g |
 | the above, on an 11 mm cell | 10 h 44 m | 333 g |
-| **the above, back to 16 mm with a solid floor** | **8 h 57 m** | **372 g** |
+| **the above, back to 16 mm with a solid floor** | **8 h 54 m** | **373 g** |
 
 The speed settings themselves are free — 1 h 44 m and 8 g, and the margins barely move. The last
 two hours are the structural choice, not the slicer: a 4 mm wall is 67% more material to lay down

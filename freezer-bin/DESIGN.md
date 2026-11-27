@@ -2104,3 +2104,57 @@ profile differs is still unknown, and that is worth chasing.
 
 All of it. Both break-test pairs, the cold test, the dividers, and the bin itself at every change
 made since the second break. Nothing in this entry has met a printer.
+
+### 2026-11-27 (evening) — two holes the fade was supposed to have handled
+
+Both found by looking at the sliced bin in Bambu Studio rather than at a render, and both the
+same underlying thing: `cell_scale` fades a hole by its distance to the field's **rectangle**,
+and neither of these boundaries is a rectangle.
+
+**A lone dot at the apex of the back oval.** At the top of the ellipse the lattice leaves exactly
+one hole, its neighbours already outside, and the radial fade scaled it to **0.453** -- three
+thousandths above `cell_min`, so it survived. It printed as a dot half the size of anything near
+it. Measured, the next hole up on that panel is 0.781 and the smallest hole worth keeping on a
+side panel is 0.593, so anything in 0.453..0.593 drops the orphan and keeps the taper.
+`cell_min` 0.45 -> **0.52**, the middle of that window. Back panel 29 holes -> 28; side panels
+unchanged at 35.
+
+I had seen this one in a render two days earlier, called it "a stray small dot that looks like a
+wart", and moved on to the aspect ratio without fixing it.
+
+**Two teardrops along the side panel's swept edge.** Roundness 0.48 and 0.65, at (-28.9, 109.3)
+and (-47.0, 83.3). A hole near the slope is far from every *rectangle* edge, so the fade left it
+at full size and the panel outline -- which follows the swept curve, inset by `side_margin` --
+cut it in half. Exactly the hard clip the fade exists to remove, in the one place the fade could
+not see.
+
+`cell_scale` now takes a `swept` flag, and the side panel passes it. Two new functions give it
+the real boundary:
+
+```
+function sweep_z(y)     = front_h + (height - front_h) * smoothstep(t);
+function sweep_slope(y) = (height - front_h) * 6t(1-t) / (slope_run - wall);
+```
+
+with the vertical gap turned perpendicular by `/ sqrt(1 + slope^2)` and `side_margin` taken off,
+then faded over `fade_run` like any other edge. Side panel 35 holes -> 33, **0 clipped**.
+
+A measurement trap worth recording: the first attempt looked like it had done nothing, because
+`part = "side_holes"` -- the part the hole measurements are taken from -- still called
+`perforation()` without `swept`. The measurement part and the real one had diverged, so the
+check was of the unmodified path. **A measurement part has to be built the same way the thing it
+measures is**, or it quietly certifies the wrong geometry.
+
+And one false alarm, recorded because the evidence was convincing: half-moons appear along the
+bottom of the back oval in a straight-on render. They are not geometry. All 28 back holes measure
+roundness 1.00; what is visible through the lower ones is the front lip behind them, whose top
+edge curves up toward the sides and so cuts the outer holes more than the middle one. Looking
+through a bin is not the same as looking at a panel.
+
+| | Weight | Time |
+|---|---|---|
+| `freezer_bin_print.3mf` | 372.74 g | 8 h 54 m |
+| `freezer_bin_front_test_print.3mf` | 107.73 g | 2 h 49 m |
+
+All six checks pass, including the divider at all four stops -- the side field lost two holes but
+not any the tabs use.
