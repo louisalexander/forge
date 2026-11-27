@@ -2,8 +2,10 @@
 """Pack STLs onto one Bambu Studio plate, placed from the machine profile's own bed geometry.
 
   python3 pack_plate.py OUT.3mf --machine M.json --settings S.config a.stl [b.stl ...]
+                       [--cols N]
 
-Objects are laid out left to right, 10 mm apart, centred on the bed. Placement is then checked
+Objects are laid out left to right, 10 mm apart, centred on the bed; --cols wraps them into that
+many columns and stacks the rows up the bed, for sets too wide for one row. Placement is checked
 against the machine profile rather than against an assumption: `printable_area` has to contain
 everything, and if `bed_exclude_area` is non-empty the group is shifted clear of it.
 
@@ -83,7 +85,7 @@ def main():
     args = sys.argv[1:]
     out = Path(args[0])
     opts = {}
-    for key in ("--machine", "--settings"):
+    for key in ("--machine", "--settings", "--cols"):
         if key in args:
             i = args.index(key)
             opts[key] = args[i + 1]
@@ -93,12 +95,22 @@ def main():
     bx0, bx1, by0, by1, excl = bed(opts["--machine"])
     tri_sets = [read_stl(p) for p in paths]
     boxes = [bounds(t) for t in tri_sets]
-    total = sum(b[1] - b[0] for b in boxes) + GAP * (len(boxes) - 1)
-    pos = bx0 + ((bx1 - bx0) - total) / 2
+    cols = int(opts.get("--cols") or len(paths)) or 1
+    rows = [list(range(i, min(i + cols, len(paths)))) for i in range(0, len(paths), cols)]
+    depths = [max(boxes[i][3] - boxes[i][2] for i in r) for r in rows]
+    grid_d = sum(depths) + GAP * (len(rows) - 1)
+    top = (by0 + by1) / 2 + grid_d / 2
     placed = []
-    for path, tris, (x0, x1, y0, y1, z0, _) in zip(paths, tri_sets, boxes):
-        placed.append((path, tris, x0, x1, y0, y1, z0, pos - x0, (by0 + by1) / 2 - (y0 + y1) / 2))
-        pos += (x1 - x0) + GAP
+    for r, d in zip(rows, depths):
+        total = sum(boxes[i][1] - boxes[i][0] for i in r) + GAP * (len(r) - 1)
+        pos = bx0 + ((bx1 - bx0) - total) / 2
+        cy = top - d / 2
+        for i in r:
+            x0, x1, y0, y1, z0, _ = boxes[i]
+            placed.append((paths[i], tri_sets[i], x0, x1, y0, y1, z0,
+                           pos - x0, cy - (y0 + y1) / 2))
+            pos += (x1 - x0) + GAP
+        top -= d + GAP
 
     gx0 = min(p[2] + p[7] for p in placed)
     gx1 = max(p[3] + p[7] for p in placed)
