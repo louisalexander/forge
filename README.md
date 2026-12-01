@@ -13,6 +13,7 @@ Designed and printed on a Bambu Lab P2S (0.4 mm nozzle, AMS).
 | <img src="desk-dial-knob/img/assembly.png" width="220"> | [desk-dial-knob](desk-dial-knob/) | A rotary-encoder knob in a round head on a neck, gel-taped under a desk. A NeoPixel lights a thin ring of colour at the knob's base. | `desk_dial_knob_housing.3mf`, or the `desk_dial_kh_*.stl` parts |
 | <img src="desk-accent-case/img/stacked.png" width="220"> | [desk-accent-case](desk-accent-case/) | Slim case for a XIAO ESP32S3 and an 8-LED stick, stuck under a monitor's edge to light the stand plate. | `desk_accent.3mf`, or `desk_accent_stacked_*.stl` |
 | <img src="freezer-bin/img/bin.png" width="220"> | [freezer-bin](freezer-bin/) | Open-front stackable bin with honeycomb walls and floor, as deep as a P2S bed will take. Stacked, the front of every bin stays open. | `freezer_bin_print.3mf` (283 g, 7 h 36 m in SUNLU PETG 2.0, P2S profile included); `freezer_bin_cold_test_print.3mf` to freeze first |
+| <img src="stocking-hanger/img/hanger.png" width="220"> | [stocking-hanger](stocking-hanger/) | Sprung clip for the front edge of a mantelpiece, with a spiral hook underneath for a stocking. Holds by spring alone — no screws, no adhesive. One parameter cuts it for any mantle thickness. | `stocking_hanger.stl` (18.35 mm mantle, 7.3 g, 23 m); `make MANTLE=25.4` for 1 in |
 
 Each project folder has a `README.md` (pictures, printing, hardware), a `DESIGN.md` (intent, decisions, fit-test results) and a `Makefile`.
 
@@ -40,6 +41,7 @@ cd desk-dial-pod && make && make test     # STLs; geometry checks (needs pytest)
 cd desk-dial-knob && make && make test
 cd desk-accent-case && make
 cd freezer-bin && make && make check     # STLs, print 3MFs, cold test; stacking interference check
+cd stocking-hanger && make && make check # STL and grip test; tip clearance check
 ```
 
 ## License
