@@ -1,10 +1,11 @@
 // README images (make images): same look as the other projects in this repo.
 use <freezer_bin.scad>
+use <freezer_bin_low.scad>
 
 // The bracketed list is Customizer syntax, not a comment: it makes this a dropdown in the GUI.
 // It already sat above the first module, which is where OpenSCAD stops collecting parameters,
 // so it was reachable -- it just had no menu.
-view = "bin";   // [bin, stack, joint, mouth, break, front, front_plan, back_corner, mini_plate, mini_section]
+view = "bin";   // [bin, stack, joint, mouth, break, front, front_plan, back_corner, mini_plate, mini_section, low, low_mouth, pair, pair_section, low_divider_part, low_divider_in]
 
 $fn = 48;
 
@@ -120,4 +121,55 @@ if (view == "stack")
 if (view == "joint") {
     color(body)  joint_clip() bin();
     color(other) joint_clip() translate([0, 0, stack_pitch()]) bin();
+}
+
+// ---- the low bin ------------------------------------------------------------
+// A second design in this project: see freezer_bin_low.scad. Its entry points carry a `low_`
+// prefix because both files are `use`d here and they share every other module name -- the last
+// `use` would otherwise silently win. (Each file resolves its OWN internal calls in its own
+// scope, so the two designs cannot corrupt each other; only names called from here collide.)
+
+if (view == "low") color(body) low_bin();
+
+// Straight on to one end, orthographic: the only view in which the scooped edge is its own true
+// shape rather than a curve seen in perspective. It is the big bin's img/mouth.png curve, at the
+// same absolute heights, which is the whole claim of the design.
+if (view == "low_mouth") color(body) low_bin();
+
+// The pair, as they stand in the freezer: the low bin in front of the big one, touching.
+//
+// The big bin's extents are written out here rather than read from the file, because `use`
+// imports modules and functions but NOT top-level variables -- `depth` is undefined in this
+// file. It spans y = -126 (the grab rail, 3 mm proud of a 246 body) to +125.35 (the stacking
+// flange, 2.35 proud). The low bin spans +/-70 over its own two rails, so sitting against the
+// big bin's rail its centre lands at -126 - 70.
+big_front = -126;
+
+if (view == "pair") {
+    color(body)  bin();
+    color(other) translate([0, big_front - 70, 0]) low_bin();
+}
+
+// The same pair cut on the centre plane, which is the view that shows the point: the low bin's
+// back edge and the big bin's lip are the same curve at the same height, so the hand going into
+// the big bin passes over one exactly level with the other.
+if (view == "pair_section")
+    intersection() {
+        union() {
+            color(body)  bin();
+            color(other) translate([0, big_front - 70, 0]) low_bin();
+        }
+        translate([-2, -400, -40]) cube([4, 800, 800]);
+    }
+
+// The low bin's divider on its own, as it prints: one flat profile, tabs proud on both ends.
+if (view == "low_divider_part") color(body) low_divider();
+
+// Two of them in the bin, at the outer pair of its three stops. Their top edge is the bin's own
+// end curve, so looking in, the dividers repeat the shape of the ends rather than cutting a flat
+// line across them.
+if (view == "low_divider_in") {
+    color(body)  low_bin();
+    color(other) low_divider_body(-1);
+    color(other) low_divider_body(1);
 }

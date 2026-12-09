@@ -2158,3 +2158,76 @@ through a bin is not the same as looking at a panel.
 
 All six checks pass, including the divider at all four stops -- the side field lost two holes but
 not any the tabs use.
+
+## 2026-12-02 — the low bin (`freezer_bin_low.scad`), written up 2026-12-09
+
+A second design in this project: a shallow bin that parks in front of the full-size one. The
+brief, the approaches weighed and the acceptance are in
+[`docs/superpowers/specs/2026-12-02-freezer-low-bin-design.md`](../docs/superpowers/specs/2026-12-02-freezer-low-bin-design.md).
+`freezer_bin.scad` is not touched by any of this.
+
+### What it is for
+
+The floor in front of the big bin has to stay clear or the reach into its mouth is blocked. The
+low bin uses that floor without blocking it: both of its ends carry the big bin's mouth curve at
+the same absolute heights, so its back edge stands level with the lip behind it.
+
+### Parameters
+
+Carried over unchanged, because the curve only matches while they match: `width = 200`,
+`front_h = 56`, `lip_rise = 18`, `lip_dip = 8`, `lip_rise_run = width / 2`, `front_curve` and
+`front_s` true. Also the wall section that passed the cold and break tests: `wall = 4.0`,
+`floor_t = 4.0`, `fillet_r = 4.0`, `corner_fill = 14`, `hex_af = 16.0`, `hex_web = 2.6`,
+`wall_pattern = "round"`, `rail_w = 3.0`, `rail_h = 9.0`.
+
+New or different:
+
+| | | why |
+|---|---|---|
+| `depth` | 134 | 140 over the two 3 mm rails. 140 is read as the gap in the freezer, so it is the part, not the body, that measures 140 |
+| `height` | 78 | `front_h + lip_rise + 4`: one wall thickness above the curve's peak |
+| `slope_run` | 30 | the shoulder from the 74 corner up to the 78 rim, at both ends |
+| `side_margin` | 12 | the big bin's 22 would leave a field under one row high on a 78 mm wall |
+| `hex_base` | 10 | same. The field runs z 26 to 66: two rows |
+| `fade_run` | `0.13 *` field height = 5.2 | the big bin's grading, scaled to the shorter field; `grade_lo = 0.78` and `cell_min = 0.52` are kept |
+| flange, flare, rebate | absent | it does not stack |
+
+An `assert()` keeps `2 * slope_run` inside `depth - 2 * wall`, so the two end sweeps cannot be
+edited into each other.
+
+### The divider, which the spec had ruled out
+
+The spec listed dividers as a non-goal, on the grounds that a 78 mm wall has no room for the big
+bin's tab rows. That was true of the rows the big bin uses and not of the lattice's other phase.
+The even-phase rows sit at z = 39.0 and 57.6 with holes at y = 0 and ±32.2, which gives three
+stops, one dead centre, and hole sizes within 0.3 mm of the ones the big bin's tabs are cut to.
+So `div_rows = [0, 1]`, `div_stop_k` in -1, 0, 1, and the fit numbers are the parent's unchanged:
+`div_t = 2.6`, `div_gap = 0.5`, `div_fit = 0.15`, `div_lift = 0.4`, `div_snap = "press"`,
+`div_top = 70`.
+
+### Checks
+
+- `make check-low`: `reach_check`, the low bin against the half-space above the big bin's mouth
+  surface over the clear opening. Empty.
+- `make check-low-divider`: `divider_check` at stops -1, 0 and 1. No interference at any of them.
+
+Both run 2026-12-09 and pass.
+
+### No test piece
+
+Same wall, cell, web, curve and material as the bin that passed the cold test and the break test,
+in a shallower part. The one new thing is torsion: the big bin's closed back squares its box, and
+this bin has a scoop at both ends instead. Judged not to need a test at 78 mm tall on a solid
+floor with filleted corners. **If a printed one racks, that is where to look.**
+
+### Sliced
+
+| | Weight | Time |
+|---|---|---|
+| `freezer_bin_low_print.3mf` | 170.81 g | 4 h 11 m |
+| `freezer_bin_low_divider_print.3mf` (two) | 24.97 g | 39 m |
+
+### Still unprinted
+
+Neither the low bin nor its divider has been printed. The divider's press fit rests on the big
+bin's numbers and has not been tried in this wall's holes.

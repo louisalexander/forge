@@ -28,6 +28,14 @@
 |---|---|---|
 | ![A 112 mm tall version of the same bin, with a ramped front lip](img/mini.png) | ![Two minis standing on their backs on the bed, 10 mm apart](img/mini_plate.png) | ![Section in print orientation: back wall on the bed, and one 42 degree rake at the top](img/mini_section.png) |
 
+| The low bin | …parked in front of the big one | One end, straight on |
+|---|---|---|
+| ![A shallow bin scooped at both ends, with two rows of round holes in each side wall](img/low.png) | ![The low bin standing in front of the full-size bin, its back edge level with the big bin's lip](img/pair.png) | ![End elevation of the low bin: the same dipped curve as the big bin's mouth](img/low_mouth.png) |
+
+| The pair in centre section | The low bin's divider, as it prints | Two of them in the bin |
+|---|---|---|
+| ![Side section through both bins: the low bin's back wall and the big bin's front lip stand to the same height, side by side](img/pair_section.png) | ![A flat divider plate with two tabs on each end and a label pocket, its top edge the bin's end curve](img/low_divider.png) | ![Two dividers across the low bin, their curved tops repeating the curve of its ends](img/low_divider_in.png) |
+
 An open-front stackable storage bin with a graded field of round holes in its walls and a solid floor, sized to the biggest footprint
 a Bambu P2S bed will take. Stack them and the front of every bin stays open, so you can reach into
 the bottom one without lifting the stack apart.
@@ -71,6 +79,29 @@ assuming it, so pointing it at an X1 or P1 profile would shift the part clear of
 for one front or back. If you would rather have the margin than the depth, drop `depth` to 243 and
 the overall goes back to 248.35 mm.
 
+## The low bin
+
+A second, shallow bin (`freezer_bin_low.scad`) that parks **in front of** the full-size one, on the
+floor space that would otherwise have to stay empty so a hand can get into the big bin's mouth.
+
+**200 × 140 × 78 mm** overall: a 200 × 134 body with a 3 mm grab rail on each end.
+
+- **It does not block the reach.** Both of its ends carry the big bin's mouth curve, unchanged and
+  at the same heights: 48 mm at mid-span, 74 at the corners. Its back edge therefore stands exactly
+  level with the lip behind it. `make check-low` proves it: the low bin intersected with everything
+  above the big bin's mouth surface, across the clear opening, must come out empty.
+- **Symmetric.** A rail and a label pocket on both ends, so it can go in either way round.
+- **It does not stack**, so it has no flange, and 140 mm is the true front-to-back footprint. With
+  the big bin behind it the pair takes about 391 mm of depth.
+- **Capacity** 1.79 L to the rim, 1.06 L below the lowest point of the scoops. The floor is solid
+  and the walls are solid for 26 mm above it, which holds about 0.53 L of a melt.
+- **Same wall as the big bin**: 4 mm, Ø16 round holes on a 2.6 mm web, 14 mm fillets in the inside
+  corners. Only the side walls are perforated, in two rows; both ends stay solid.
+- **Dividers** press into the side walls' own holes at three stops: the middle of the bin and
+  32 mm either side of it. Their top edge is the bin's end curve.
+
+Nothing of the low bin has been printed yet.
+
 ## Print
 
 | File | Material | Print |
@@ -78,6 +109,8 @@ the overall goes back to 248.35 mm.
 | `freezer_bin.stl` | PETG or PLA | Bottom down, as exported. **No supports.** The hole roofs are the one place this part asks anything of the printer — a circle's crown passes through every angle on its way over the top, so expect a slightly rough underside there. The wall flares out to the flange at about 38° from vertical. |
 | `freezer_bin_mini.stl` | same | The mini, **already lying on its back** — that is the orientation, not a mistake. **No supports.** ~303 g. |
 | `freezer_bin_divider.stl` | same | A divider. Flat, **no supports**, 11 layers. ~45 g. Print two. |
+| `freezer_bin_low.stl` | same | The low bin. Bottom down, as exported. **No supports**, one per plate. ~171 g. |
+| `freezer_bin_low_divider.stl` | same | A divider for the low bin. Flat, **no supports**, 11 layers. ~12 g. |
 | `freezer_bin_stack_test_top.stl` | same | Fit test — a corner of the rim and flange, already in its printed orientation. ~9 g. |
 | `freezer_bin_stack_test_bottom.stl` | same | Fit test — a corner of the floor. ~12 g. |
 | `freezer_bin_cold_test.stl` | same | **Cold test** — a small bin, every feature at full size except the side frame, which has to narrow to 8 mm or the little bin has no side lattice to test. Print two. |
@@ -91,6 +124,8 @@ the overall goes back to 248.35 mm.
 | `freezer_bin_print.3mf` | The bin, placed, with the P2S / SUNLU PETG 2.0 profile embedded. **373 g, 8 h 54 m.** |
 | `freezer_bin_mini_print.3mf` | **Two minis on one plate**, on their backs. **607 g, 14 h 04 m.** |
 | `freezer_bin_divider_print.3mf` | **Two dividers**, flat. **90 g, 1 h 48 m.** |
+| `freezer_bin_low_print.3mf` | The low bin, placed. **171 g, 4 h 11 m.** |
+| `freezer_bin_low_divider_print.3mf` | **Two low-bin dividers**, flat. **25 g, 39 m.** |
 | `freezer_bin_front_test_print.3mf` | Two front corners to snap, with and without the inside fillet. **84 g, 3 h 00 m.** |
 | `freezer_bin_break_test_print.3mf` | Two back corners to snap: the bin as it ships, and the alternative it beat. **105 g, 2 h 33 m.** |
 | `freezer_bin_cold_test_print.3mf` | Two cold-test bins on one plate. **85 g, 2 h 56 m.** Print this one first. |

@@ -2,7 +2,8 @@ SCAD = freezer_bin.scad
 OPENSCAD ?= openscad
 SC = $(OPENSCAD) --backend=manifold
 
-all: images freezer_bin.stl freezer_bin_mini.stl freezer_bin_divider.stl tests print
+all: images freezer_bin.stl freezer_bin_mini.stl freezer_bin_low.stl \
+     freezer_bin_divider.stl freezer_bin_low_divider.stl tests print
 
 freezer_bin.stl: $(SCAD)
 	$(SC) -D 'part="bin"' -o $@ $<
@@ -11,6 +12,17 @@ freezer_bin.stl: $(SCAD)
 # fit a 256 x 256 bed in. See the header of freezer_bin.scad for what that is and is not worth.
 freezer_bin_mini.stl: $(SCAD)
 	$(SC) -D mini=true -D 'part="back_down"' -o $@ $<
+
+# The low bin: a second design in this project (freezer_bin_low.scad), a shallow symmetric bin
+# that parks in front of the full-size one. Bottom down, as exported -- it does not stack and has
+# no flange, so there is no orientation trick here.
+freezer_bin_low.stl: freezer_bin_low.scad
+	$(SC) -D 'part="bin"' -o $@ $<
+
+# The low bin's divider: a flat plate that presses into its side walls' own holes. Flat on the
+# bed, label up, no supports.
+freezer_bin_low_divider.stl: freezer_bin_low.scad
+	$(SC) -D 'part="divider"' -o $@ $<
 
 # Fit tests: the back-right corner of the rim and of the floor, each in its printed orientation.
 # Print one of each and check that the top piece's flange takes the bottom piece without slop.
@@ -56,7 +68,30 @@ freezer_bin_cold_test.stl: $(SCAD)
 
 # A bin and the bin stacked on it must not share any volume: "Current top level object is empty."
 # Run for the full-size bin and for the mini, which reshapes the flange and so has to re-prove it.
-check: check-bin check-mini check-divider
+check: check-bin check-mini check-low check-divider check-low-divider
+
+# The low bin's reach check: nothing of it may stand above the big bin's mouth surface anywhere a
+# hand goes in, or the reason it exists is gone. The reference curve is the big bin's numbers
+# written out as literals inside freezer_bin_low.scad -- see the comment there.
+# Every stop, because a tab that misses its hole only shows up at the stop it misses. The assert
+# inside freezer_bin_low.scad covers the case this cannot see -- a row with NO hole, where the tab
+# degenerates to nothing and the intersection passes vacuously. See the comment there.
+check-low-divider: freezer_bin_low.scad
+	@mkdir -p .build
+	@for k in -1 0 1; do \
+		$(SC) -D 'part="divider_check"' -D div_stop_k=$$k -o .build/low_divider_check.stl $< 2>&1 \
+		| grep -q 'top level object is empty' \
+		&& echo "check low divider stop $$k: PASS (no interference)" \
+		|| echo "check low divider stop $$k: FAIL"; \
+	done
+
+check-low: freezer_bin_low.scad
+	@mkdir -p .build
+	@rm -f .build/reach_check.stl
+	@$(SC) -D 'part="reach_check"' -o .build/reach_check.stl freezer_bin_low.scad 2>&1 | \
+		grep -E 'top level object is empty|Top level object is a' || true
+	@test ! -s .build/reach_check.stl && echo "check low: PASS (reach clear)" || \
+		(echo "check low: FAIL -- see .build/reach_check.stl"; exit 1)
 
 # Every depth stop, because a tab that misses its hole only shows up at the stop it misses.
 check-divider: $(SCAD)
@@ -98,7 +133,9 @@ BAMBU ?= /Applications/BambuStudio.app/Contents/MacOS/BambuStudio
 freezer_bin_divider.stl: $(SCAD)
 	$(SC) -D 'part="divider"' -o $@ $<
 
-print: freezer_bin_print.3mf freezer_bin_mini_print.3mf freezer_bin_cold_test_print.3mf \
+print: freezer_bin_print.3mf freezer_bin_mini_print.3mf freezer_bin_low_print.3mf \
+       freezer_bin_low_divider_print.3mf \
+       freezer_bin_cold_test_print.3mf \
        freezer_bin_break_test_print.3mf freezer_bin_front_test_print.3mf \
        freezer_bin_divider_print.3mf
 
@@ -107,6 +144,17 @@ freezer_bin_divider_print.3mf: freezer_bin_divider.stl .build/print/project_sett
 	python3 pack_plate.py $@ --machine .build/print/machine.json --cols 1 \
 		--settings .build/print/project_settings.config \
 		freezer_bin_divider.stl freezer_bin_divider.stl
+
+# One per plate: 200 mm wide means two will not sit side by side on a 256 bed.
+# Two dividers, one column: 203.8 mm wide each, so they only fit the bed stacked in Y.
+freezer_bin_low_divider_print.3mf: freezer_bin_low_divider.stl .build/print/project_settings.config pack_plate.py
+	python3 pack_plate.py $@ --machine .build/print/machine.json --cols 1 \
+		--settings .build/print/project_settings.config \
+		freezer_bin_low_divider.stl freezer_bin_low_divider.stl
+
+freezer_bin_low_print.3mf: freezer_bin_low.stl .build/print/project_settings.config pack_plate.py
+	python3 pack_plate.py $@ --machine .build/print/machine.json \
+		--settings .build/print/project_settings.config freezer_bin_low.stl
 
 freezer_bin_print.3mf: freezer_bin.stl .build/print/project_settings.config pack_plate.py
 	python3 pack_plate.py $@ --machine .build/print/machine.json \
@@ -141,7 +189,9 @@ images: img/bin.png img/stack.png img/joint.png img/cold_test.png img/break_test
         img/break_test_coarse.png img/front_corner.png img/front_plan.png \
         img/front_plan_plain.png img/mouth.png img/back_corner.png img/back_corner_mini.png \
         img/divider.png img/divider_in.png \
-        img/mini.png img/mini_plate.png img/mini_section.png
+        img/mini.png img/mini_plate.png img/mini_section.png \
+        img/low.png img/low_mouth.png img/pair.png img/pair_section.png \
+        img/low_divider.png img/low_divider_in.png
 IMG = $(SC) --render --colorscheme=Tomorrow --viewall --autocenter
 
 img/bin.png: render.scad $(SCAD)
@@ -238,6 +288,39 @@ img/mini_section.png: render.scad $(SCAD)
 	@mkdir -p img
 	$(SC) --render --colorscheme=Tomorrow --projection=o -D mini=true \
 		-D 'view="mini_section"' --camera=91,59,124.5,90,0,90,710 --imgsize=470,900 -o $@ $<
+
+# The low bin. Every view that shows it depends on both sources: render.scad `use`s the two files.
+LOW = render.scad $(SCAD) freezer_bin_low.scad
+
+img/low.png: $(LOW)
+	@mkdir -p img
+	$(IMG) -D 'view="low"' --camera=0,0,0,60,0,28,0 --imgsize=900,640 -o $@ $<
+
+# One end, orthographic, on the same footing as img/mouth.png: the same curve at the same heights.
+# Explicit camera for the reason given there.
+img/low_mouth.png: $(LOW)
+	@mkdir -p img
+	$(SC) --render --colorscheme=Tomorrow --projection=o -D 'view="low_mouth"' \
+		--camera=0,0,39,90,0,0,330 --imgsize=820,380 -o $@ $<
+
+img/pair.png: $(LOW)
+	@mkdir -p img
+	$(IMG) -D 'view="pair"' --camera=0,0,0,62,0,32,0 --imgsize=1000,800 -o $@ $<
+
+# The pair on the centre plane, from the side. Explicit camera: the section is 391 long and 156
+# tall, and --viewall would fit the sphere round the long axis and leave it a thin line.
+img/pair_section.png: $(LOW)
+	@mkdir -p img
+	$(SC) --render --colorscheme=Tomorrow --projection=o -D 'view="pair_section"' \
+		--camera=0,-70,72,90,0,90,640 --imgsize=1000,440 -o $@ $<
+
+img/low_divider.png: $(LOW)
+	@mkdir -p img
+	$(IMG) -D 'view="low_divider_part"' --camera=0,0,0,56,0,20,0 --imgsize=860,460 -o $@ $<
+
+img/low_divider_in.png: $(LOW)
+	@mkdir -p img
+	$(IMG) -D 'view="low_divider_in"' --camera=0,0,0,56,0,28,0 --imgsize=900,640 -o $@ $<
 
 clean:
 	rm -f *.stl *.3mf
