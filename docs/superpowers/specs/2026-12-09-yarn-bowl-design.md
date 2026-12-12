@@ -34,8 +34,8 @@ handwritten capital script L". That is the feature that makes this bowl hers.
 
 - Anything that snags yarn: sharp slot edges, raised or engraved lettering, stepped inlays.
 - Fragile slivers of wall around the slot that could snap in use.
-- Supports inside the bowl, or slicer-generated supports in the slot. (Two small modelled
-  break-away supports in the slot are accepted; see "Printing the slot".)
+- Supports inside the bowl. (Supports under the two hanging roofs of the slot are needed and
+  accepted; see "Printing the slot".)
 
 ## Constraints
 
@@ -76,7 +76,7 @@ Frame: z = 0 is the bed and the underside of the bowl; the axis is z.
 | `bowl_zc` | 69 | height of the widest point |
 | `bowl_h` | 119 | rim height |
 | `wall` | 5 | wall thickness |
-| `floor_t` | 5 | floor thickness |
+| `floor_t` | 8 | floor thickness (was 5; thickened to bury the weights) |
 
 Outer shape: the ellipsoid of revolution `(r/a)^2 + ((z-zc)/b)^2 = 1`, cut flat at z = 0 and
 z = `bowl_h`. This is the reference's profile scaled 1.15 (decided with the owner from the
@@ -105,9 +105,16 @@ Stroke, as cubic Bézier control points (from the approved drawing; G1-continuou
 | Foot loop, out | (-24,46) (-33,38) (-47,38) (-45,48) |
 | Foot loop, back | (-45,48) (-43,57) (-28,52) (-14,42) |
 | Tail | (-14,42) (0,32) (24,31) (38,41) |
+| Swirl | not a Bézier: an inward spiral tangent to the end of the tail (below) |
 
 - The scoop is wide at the rim and tapers smoothly to `slot_w`:
   width `= 38 * (1 - t)^2.2 + slot_w` along the scoop segment (about 44 mm at the rim).
+- Optional swirl, behind `swirl` (default `false`: dropped by the owner on 2026-12-10, the same
+  day he asked for it, because the top loop already holds the yarn and the swirl's tongue is
+  fragile and hard to finish). With `swirl = true` the tail ends in a spiral
+  that starts at radius `swirl_r = 17`, loses `swirl_pitch = 11` per turn (the 6 mm slot plus
+  5 mm of wall between turns) and runs `swirl_turns = 1.25`. It leaves a curled tongue of wall
+  5 mm wide; its strength is a thing to check on `slot_test`.
 - Where the stroke crosses itself (top loop, foot loop) the enclosed piece would be loose, so
   both loop interiors are cut away as well. The top loop becomes an open teardrop: that is
   where the yarn rests, because it is a high point the yarn can only leave by going down first.
@@ -134,14 +141,35 @@ has the same problem), so it is handled, not designed away.
 - **The roof of the tail**, which sags to about z = 37 mid-way, 4 to 7 mm below where it joins
   solid wall at either end.
 
-Builder's call: model small break-away supports into the part at these two places (thin fins
-standing on the slot floor, a layer-height gap under the roof), so the print does not depend
-on slicer support settings. They snap out and the two roofs are sanded smooth; wood-fill PLA
-sands well. The builder may also flatten the tail so it does not sag, if the letter still
-reads the same, and then only the flap needs support. The supports belong in `slot_test` too,
-so removing and sanding them is tried on the test piece first.
+History: on 2026-12-09 the owner chose slicer supports and the fins were switched off. A print
+with slicer supports left whole roofs rough and whitened, so on 2026-12-10 he asked for the
+modelled fins back: `supports = true` is the default again, and slicer supports stay off.
+
+The fins are 0.8 mm thick (`sup_t`), stand on the slot floor (they start 1 mm inside it) and
+stop `sup_gap = 0.25` under the roof. `sup_groups` lists them, 19 in all: under the flap (5),
+under the tail (5), under the roof of the foot loop (6) and of the top loop (3); 8 more with
+`swirl = true`. They snap out and the contact lines are sanded. Tried on `slot_test` first.
+
+### Weights
+
+Owner's request (2026-12-10): the bowl should be heavy enough not to slide. Eight steel
+stick-on wheel weights, 1 oz (28 g) each, listed as 33 x 19 x 5 mm, are sealed inside the
+floor: about 227 g added.
+
+- `weight_n = 8` pockets laid out as spokes, centres at `weight_r = 52`.
+- `weight_pocket = [34, 20, 5.6]` (radial length, width, depth), over `weight_skin = 1.2` of
+  floor, under a 1.2 mm roof that bridges the 20 mm width.
+- Print: pause at z = 6.8 (after layer 34 at 0.2), press the weights in, resume.
+- The weight dimensions are from the listing, not measured. `slot_test` carries one whole
+  pocket on a tab of floor, so the fit and the pause are tried there first.
 
 ### Colour
+
+Changed 2026-12-10 (owner's choice from six rendered layouts): the accent is a lighter wood
+filament, not the silk, laid out as a pale rim with a pinstripe under it:
+`bands = [[108, 1], [114, 6]]`, that is a 1 mm line at z = 108 and the rim from z = 114 up.
+Encoding dates in the stripes was considered and dropped as too busy. The notes below about a
+single band at `band_z = 105` and the silk filament are history.
 
 Two filaments: 1 = wood, 2 = silk.
 
@@ -165,12 +193,12 @@ Two filaments: 1 = wood, 2 = silk.
 - `full`: both, for renders.
 - `accent_check`: `intersection()` of `bowl` and `accent`; must be empty.
 - `slot_test`: a wall sector that contains the whole slot, cut from the real part, from the
-  floor to the rim (so it includes the band and the break-away supports), with a short strip
+  floor to the rim (so it includes the band), with a short strip
   of floor so it stands. For checking yarn glide, edge feel, support removal and strength.
 
 Automated checks (pytest, as in `desk-dial-pod/tests`):
 
-- `full` without the break-away supports is one connected body (no loose islands from the
+- `full` is one connected body (no loose islands from the
   loops) and manifold; `bowl` is exactly two bodies.
 - `accent_check` is empty.
 - Overall size matches the parameters; minimum wall between cuts meets the 5 mm rule.
@@ -183,7 +211,7 @@ long print; the test is small.
 
 `make` produces the STLs and `yarn_bowl.3mf`: one object, two parts (bowl = filament 1,
 accent = filament 2), using the repo's `pack_2color.py` / `pack_plate.py` pattern with embedded
-settings. 0.2 mm layers. Prints upright as modelled, no supports. Wall count, infill and
+settings. 0.2 mm layers. Prints upright as modelled, with slicer supports in the slot only. Wall count, infill and
 wood-fill temperature are the builder's call, recorded in `DESIGN.md`.
 
 ### Docs and images
@@ -200,3 +228,10 @@ design as its first dated entry, a row in the root `README.md`, and the build li
 - Fine-tuning the stroke control points within the rules above.
 - Slicer settings and the print-settings file.
 - Test layout and helper code.
+
+## Later changes
+
+Every change after this design was approved is logged, with parameter values, in
+[`yarn-bowl/DESIGN.md`](../../../yarn-bowl/DESIGN.md). The bowl as built differs from the text above:
+a smaller L set low on the wall at the end of a long scoop, a carved outside, weights in
+single-layer rows in a separate base part, and slicer supports instead of built-in fins.

@@ -14,6 +14,7 @@ Designed and printed on a Bambu Lab P2S (0.4 mm nozzle, AMS).
 | <img src="desk-accent-case/img/stacked.png" width="220"> | [desk-accent-case](desk-accent-case/) | Slim case for a XIAO ESP32S3 and an 8-LED stick, stuck under a monitor's edge to light the stand plate. | `desk_accent.3mf`, or `desk_accent_stacked_*.stl` |
 | <img src="freezer-bin/img/bin.png" width="220"> | [freezer-bin](freezer-bin/) | Open-front stackable bin with a graded field of round holes and a solid floor, as deep as a P2S bed will take. Stacked, the front of every bin stays open and a melt is caught rather than poured onto the bin below. A shallow second bin parks in front of it without blocking the reach. | `freezer_bin_print.3mf` (373 g, 8 h 54 m in SUNLU PETG 2.0, P2S profile included); `freezer_bin_divider_print.3mf` for two press-in dividers (90 g, 1 h 48 m); `freezer_bin_mini_print.3mf` for two shorter bins on one plate (607 g, 14 h 04 m); `freezer_bin_low_print.3mf` for the low bin (171 g, 4 h 11 m) and `freezer_bin_low_divider_print.3mf` for two of its dividers (25 g, 39 m); `freezer_bin_cold_test_print.3mf` to freeze first |
 | <img src="stocking-hanger/img/hanger.png" width="220"> | [stocking-hanger](stocking-hanger/) | Sprung clip for the front edge of a mantelpiece, with a spiral hook underneath for a stocking. Holds by spring alone — no screws, no adhesive. One parameter cuts it for any mantle thickness. | `stocking_hanger.stl` (18.35 mm mantle, 7.3 g, 23 m); `make MANTLE=25.4` for 1 in |
+| <img src="yarn-bowl/img/bowl.png" width="220"> | [yarn-bowl](yarn-bowl/) | Weighted yarn bowl whose yarn slot is a script capital L at the end of a long scoop, with two needle holes, a carved outside and a second-colour rim. 8.5 oz of steel weights go into the floor at a print pause. Not yet printed. | `yarn_bowl.3mf` (four parts: bowl, base, rim, support blocker; no settings embedded; pause at layer 29 for the weights); `yarn_bowl_slot_test.3mf` and `yarn_bowl_texture_test.stl` first |
 
 Each project folder has a `README.md` (pictures, printing, hardware), a `DESIGN.md` (intent, decisions, fit-test results) and a `Makefile`.
 
@@ -42,6 +43,7 @@ cd desk-dial-knob && make && make test
 cd desk-accent-case && make
 cd freezer-bin && make && make check     # STLs, print 3MFs, cold test; stacking interference check
 cd stocking-hanger && make && make check # STL and grip test; tip clearance check
+cd yarn-bowl && make print && make tests # yarn_bowl.3mf, slot and texture tests (slow: carved wall)
 ```
 
 ## License
