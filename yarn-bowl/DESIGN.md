@@ -1,0 +1,76 @@
+# Yarn bowl: design log
+
+The original design (intent, goals, the approaches considered) is in
+[`docs/superpowers/specs/2026-12-09-yarn-bowl-design.md`](../docs/superpowers/specs/2026-12-09-yarn-bowl-design.md).
+This file logs every change since, newest last, with parameter names and values.
+
+**Status, 2026-12-11:** nothing has been sliced or printed. Every number below is from the model,
+not from a print. The weight segment size is from the seller's listing, not measured.
+
+## Where the design stands
+
+| | |
+|---|---|
+| Bowl | `bowl_a = 95.5`, `bowl_b = 108`, `bowl_zc = 69`, `bowl_h = 119`, `wall = 5`, `floor_t = 6.8`: 191 mm across (190.0 over the carving), 119 mm tall |
+| Slot | script L at 65 % set low, on a scoop from the rim; `slot_w = 6`, `scoop_w = 38`, edges eased `ease = 1.5` |
+| Needle holes | `needle_d = 14`, `needle_holes = [[-95, 66], [-80, 49]]` |
+| Texture | `texture = "carved"`, `tex_n = 40`, `tex_row = 17`, `tex_depth = 1.5` |
+| Weights | 34 quarter-ounce segments (8.5 oz) in six channels: `weight_h = 3.8`, `weight_w = 20`, `weight_skin = 1.8`; pause at z = 5.6 |
+| Feet | `foot_n = 8`, `foot_d = 12.6`, `foot_inset = 0.6`, `foot_r = 60` |
+| Colour | `bands = [[108, 1], [114, 6]]`: pinstripe and rim in filament 2 |
+| Supports | `supports = false`: slicer supports, with a support blocker over the base |
+
+## 2026-12-10: slim weights, foot recesses, whole-bowl print file
+
+- Weights changed to quarter-ounce steel segments, 16.4 x 19 x 3 mm (listing dimensions, not measured). Each pocket takes four: two end to end, two high. `weight_pocket = [34, 20, 7.6]`, `floor_t = 10`, pause at z = 8.8. 32 segments, 8 oz in all.
+- Eight recesses for 12 x 2 mm stick-on feet in the bottom, one in each gap between the weight spokes: `foot_n = 8`, `foot_d = 12.6`, `foot_inset = 0.6`, `foot_r = 60`. `part="bottom_view"` shows them against the pockets.
+- `make print` packs `yarn_bowl.3mf`: the bowl (filament 1) and the rim and pinstripe (filament 2), no print settings embedded. Not sliced yet.
+
+### Later the same day: single-layer weight rows
+
+The stacked spokes are gone (stack height was the risk: a tall stack meets the nozzle). The quarter-ounce segments now lie one deep in six straight channels across the floor: `weight_rows = [[11, 8], [33, 6], [55, 3], ...]` mirrored, 34 segments, 8.5 oz. `weight_h = 3.8`, `weight_w = 20`, `weight_skin = 1.8` (the foot recesses take 0.6 of it where they cross a channel), `floor_t = 6.8`, pause at z = 5.6. The slot test piece carries one single-segment pocket.
+
+## 2026-12-11: a small L, low on the wall, and two needle holes
+
+- The full-height L is replaced by the same letter at 65 %, set low, with both loops enlarged and a taller flick on the tail, at the end of a long scoop from the rim. New `cp_*` points in the .scad; `loop_cut = [48.5, -10.95, 40.5]` opens the loop centres. The letter runs from 21 to 71 mm up; the yarn rests in the top loop about 68 mm up (98 before) or in the tail tip 36 mm up. Why: a lower resting point, as on common yarn bowls, and no long hanging flap under the scoop.
+- Two needle holes left of the scoop: `needle_d = 10`, `needle_holes = [[-92, 68], [-78, 50]]`.
+- Fins re-placed for the new shape (`sup_groups`, 23 fins). A fin where the stem crosses the rise floated and was removed; the roof there spans 12 mm between fins. The swirl's fin groups still belong to the old L.
+- Not sliced, not printed.
+
+### Later the same day: scaled to 7 in across
+
+- `bowl_a = 88.9`, `bowl_b = 100.5`, `bowl_zc = 64.2`, `bowl_h = 110.8` (93 % of the earlier 191 mm bowl); wall, floor and slot width unchanged. The L keeps its size and height; the scoop's top came down with the rim (`cp_scoop` starts at z = 118).
+- Colour bands follow the rim: `bands = [[100, 1], [106, 6]]`.
+- Weights refitted to the smaller floor: rows of 7, 6 and 2 segments each side (the two outer segments turned a quarter turn), 30 segments, 7.5 oz. `weight_rows` now carries each row's channel width and segment pitch. Pause still at z = 5.6.
+- `foot_r = 56`; `needle_holes = [[-95, 66], [-80, 49]]`.
+
+### Base split off, slicer supports (2026-12-11)
+
+- The dark body is exported in two parts that meet at z = `floor_t` (6.8): `part="base"` (floor, weight channels, foot recesses) and `part="bowl"` (everything above). `part="whole_body"` is the old single body.
+- The 3MF also carries `part="block"`, a disc over the base (z 0 to 6.4), as a Bambu support blocker (`pack_plate.py ...@blocker`, subtype `support_blocker`), so slicer supports can be on for the slot without filling the channels or foot recesses. Not yet opened in Bambu Studio.
+- `supports = false`: the built-in fins are off again, slicer supports instead. The fin groups stay in the file.
+
+### Needle holes 14 mm, facets texture (2026-12-11)
+
+- `needle_d = 14` (10 was too tight for a needle resting at an angle through a 5 mm wall).
+- Exterior texture: `texture = "facets"`, `tex_n = 40`, `tex_depth = 1.5`, `tex_band = 28`, `tex_zig = 0.22`. A polyhedron (`tex_outer`) is intersected with the shell, so the texture only cuts inward; it fades out below z = 12 and from 13 to 5 mm under the rim. Other styles in the file: flutes, twist, diamonds. The wall is 3.5 mm at the deepest cut. Build time rises to roughly 15 minutes a print file.
+
+### Carved texture replaces facets (2026-12-11)
+
+The facets came out jagged in the 3MF (ridges crossing a square mesh) and too hard-edged. `texture = "carved"`: overlapping gouge strokes in staggered rows (`tex_row = 17`, `tex_n = 40`, `tex_depth = 1.5`), each with its own depth and offset, blended with a smooth maximum so the ridges are soft. "ripple" (wandering grooves) is the other soft style in the file. The texture mesh now follows the ridges for flutes, facets and twist (`tex_m` columns per ridge, `tex_dz = 0.4`).
+
+### Sanding bow (2026-12-11)
+
+`sanding_bow.scad`, `make tools` -> `sanding_bow.stl` (frame and four wedges, printed flat). A U frame, `gap = 64`, `reach = 106`, 10 thick, holds a sandpaper strip up to `strip_w = 6` wide taut between its tips; a wedge in a tapered slot (`slot_in = 1.4`, `slot_out = 3.2` over `foot_l = 14`) clamps each end. Not printed yet: the wedge grip and the frame's spring are untested.
+
+### Back to 7.5 in; test pieces and bow (2026-12-11)
+
+- Size reverted: `bowl_a = 95.5`, `bowl_b = 108`, `bowl_zc = 69`, `bowl_h = 119`; `bands = [[108, 1], [114, 6]]`; weight rows 8, 6, 3 each side (34 segments, 8.5 oz); `foot_r = 60`; `cp_scoop` starts at z = 126 again. Why: the 7 in bowl's 146 mm opening is snug for 200 g cakes and bulky yarn.
+- `part="texture_test"` / `yarn_bowl_texture_test.stl`: a 32 degree slice of the plain wall, floor to rim, upright.
+- Sanding bow resized for 30 x 90 mm strips cut into 6 mm strips: `gap = 58`, `reach = 112`.
+
+### Images, README, checks (2026-12-11)
+
+- `render.scad` and `make images`: seven pictures in `img/`. The bowl views read the built STLs (the carved wall takes minutes to build from source); the weights view is drawn from source at the pause height.
+- Checks on the 7.5 in build: `yarn_bowl.stl` 240.2 cm3, one body plus the ring between the two colour bands; `yarn_bowl_base.stl` 78.9 cm3, one body with six sealed channel voids from z = 1.8 to 5.6; `yarn_bowl_accent.stl` 14.4 cm3, two bodies (pinstripe and rim); no loose pieces in any part. `accent_check` was last run before the texture was added (zero-volume slivers only) and has not been rerun.
+- Open: the slot test, texture test and sanding bow are unprinted; the support blocker has not been confirmed in Bambu Studio's preview; the weight channel fit rests on listing dimensions.

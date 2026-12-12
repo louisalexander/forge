@@ -1,0 +1,73 @@
+# Yarn bowl: STLs, the two-colour print file for the whole bowl, and the slot test piece.
+SCAD = yarn_bowl.scad
+OSC  = openscad --backend=manifold --export-format=binstl
+.PHONY: all print tests tools images clean
+
+# the bowl in parts: the base with the weight channels and the bowl above it (dark wood, filament 1),
+# the pale rim and pinstripe (filament 2), and a support blocker over the base
+all: yarn_bowl.stl yarn_bowl_base.stl yarn_bowl_accent.stl yarn_bowl_block.stl
+
+yarn_bowl.stl: $(SCAD)
+	$(OSC) -D 'part="bowl"' -o $@ $<
+yarn_bowl_base.stl: $(SCAD)
+	$(OSC) -D 'part="base"' -o $@ $<
+yarn_bowl_accent.stl: $(SCAD)
+	$(OSC) -D 'part="accent"' -o $@ $<
+yarn_bowl_block.stl: $(SCAD)
+	$(OSC) -D 'part="block"' -o $@ $<
+
+# the whole bowl as one object, no print settings embedded
+print: yarn_bowl.3mf
+yarn_bowl.3mf: yarn_bowl.stl yarn_bowl_base.stl yarn_bowl_accent.stl yarn_bowl_block.stl
+	python3 pack_plate.py $@ "YarnBowl=yarn_bowl.stl@1,yarn_bowl_base.stl@1,yarn_bowl_accent.stl@2,yarn_bowl_block.stl@blocker"
+
+# slot test piece: a wall sector with the whole L slot and the needle holes, floor to rim, in the same parts
+tests: yarn_bowl_slot_test.3mf yarn_bowl_texture_test.stl
+# texture test: a slice of the plain wall, floor to rim, one colour
+yarn_bowl_texture_test.stl: $(SCAD)
+	$(OSC) -D 'part="texture_test"' -o $@ $<
+yarn_bowl_slot_test.stl: $(SCAD)
+	$(OSC) -D 'part="slot_test_bowl"' -o $@ $<
+yarn_bowl_slot_test_base.stl: $(SCAD)
+	$(OSC) -D 'part="slot_test_base"' -o $@ $<
+yarn_bowl_slot_test_accent.stl: $(SCAD)
+	$(OSC) -D 'part="slot_test_accent"' -o $@ $<
+yarn_bowl_slot_test_block.stl: $(SCAD)
+	$(OSC) -D 'part="slot_test_block"' -o $@ $<
+yarn_bowl_slot_test.3mf: yarn_bowl_slot_test.stl yarn_bowl_slot_test_base.stl yarn_bowl_slot_test_accent.stl yarn_bowl_slot_test_block.stl
+	python3 pack_plate.py $@ "SlotTest=yarn_bowl_slot_test.stl@1,yarn_bowl_slot_test_base.stl@1,yarn_bowl_slot_test_accent.stl@2,yarn_bowl_slot_test_block.stl@blocker"
+
+# sanding bow for the slot: the frame and four wedges on one plate, printed flat
+tools: sanding_bow.stl
+sanding_bow.stl: sanding_bow.scad
+	$(OSC) -D 'part="plate"' -o $@ $<
+
+# README images: the bowl views are drawn from the built parts
+images: img/bowl.png img/inside.png img/weights.png img/bottom.png img/slot_test.png img/texture_test.png img/sanding_bow.png
+IMG = openscad --backend=manifold --render --colorscheme=Tomorrow --viewall --autocenter
+PARTS = yarn_bowl.stl yarn_bowl_base.stl yarn_bowl_accent.stl
+
+img/bowl.png: render.scad $(SCAD) $(PARTS)
+	@mkdir -p img
+	$(IMG) -D 'view="bowl"' --camera=0,0,0,72,0,0,0 --imgsize=1000,820 -o $@ $<
+img/inside.png: render.scad $(SCAD) $(PARTS)
+	@mkdir -p img
+	$(IMG) -D 'view="inside"' --camera=0,0,0,38,0,0,0 --imgsize=1000,860 -o $@ $<
+img/weights.png: render.scad $(SCAD) yarn_bowl_base.stl
+	@mkdir -p img
+	$(IMG) -D 'view="weights"' --camera=0,0,0,40,0,20,0 --imgsize=1000,760 -o $@ $<
+img/bottom.png: render.scad $(SCAD) yarn_bowl_base.stl
+	@mkdir -p img
+	$(IMG) -D 'view="bottom"' --camera=0,0,0,35,0,20,0 --imgsize=1000,760 -o $@ $<
+img/slot_test.png: render.scad $(SCAD) yarn_bowl_slot_test.stl yarn_bowl_slot_test_base.stl yarn_bowl_slot_test_accent.stl
+	@mkdir -p img
+	$(IMG) -D 'view="slot_test"' --camera=0,0,0,75,0,10,0 --imgsize=900,820 -o $@ $<
+img/texture_test.png: render.scad $(SCAD) yarn_bowl_texture_test.stl
+	@mkdir -p img
+	$(IMG) -D 'view="texture_test"' --camera=0,0,0,75,0,20,0 --imgsize=760,820 -o $@ $<
+img/sanding_bow.png: sanding_bow.scad
+	@mkdir -p img
+	$(IMG) -D 'part="view"' --camera=0,0,0,40,0,20,0 --imgsize=900,760 -o $@ $<
+
+clean:
+	rm -f *.stl *.3mf
