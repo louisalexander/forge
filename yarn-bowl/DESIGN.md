@@ -12,7 +12,7 @@ not from a print. The weight segment size is from the seller's listing, not meas
 | | |
 |---|---|
 | Bowl | `bowl_a = 95.5`, `bowl_b = 108`, `bowl_zc = 69`, `bowl_h = 119`, `wall = 5`, `floor_t = 6.8`: 191 mm across (190.0 over the carving), 119 mm tall |
-| Slot | script L at 65 % set low, on a scoop from the rim; `slot_w = 6`, `scoop_w = 38`, edges eased `ease = 1.5` |
+| Slot | script L at 65 % set low, on a scoop from the rim; `slot_w = 6`, `scoop_w = 38`, edges eased `ease = 1.5`, rim corners rounded `mouth_r = 16` |
 | Needle holes | `needle_d = 14`, `needle_holes = [[-95, 66], [-80, 49]]` |
 | Texture | `texture = "carved"`, `tex_n = 40`, `tex_row = 17`, `tex_depth = 1.5` |
 | Weights | 34 quarter-ounce segments (8.5 oz) in six channels: `weight_h = 3.8`, `weight_w = 20`, `weight_skin = 1.8`; pause at z = 5.6 |
@@ -74,3 +74,7 @@ The facets came out jagged in the 3MF (ridges crossing a square mesh) and too ha
 - `render.scad` and `make images`: seven pictures in `img/`. The bowl views read the built STLs (the carved wall takes minutes to build from source); the weights view is drawn from source at the pause height.
 - Checks on the 7.5 in build: `yarn_bowl.stl` 240.2 cm3, one body plus the ring between the two colour bands; `yarn_bowl_base.stl` 78.9 cm3, one body with six sealed channel voids from z = 1.8 to 5.6; `yarn_bowl_accent.stl` 14.4 cm3, two bodies (pinstripe and rim); no loose pieces in any part. `accent_check` was last run before the texture was added (zero-volume slivers only) and has not been rerun.
 - Open: the slot test, texture test and sanding bow are unprinted; the support blocker has not been confirmed in Bambu Studio's preview; the weight channel fit rests on listing dimensions.
+
+## 2026-12-12: rounded mouth
+
+The two corners where the scoop breaks through the rim were square in elevation. `mouth_r = 16` rounds them over (`mouth2d()`, added to `slot2d()`: the wall outline near the rim is opened by `mouth_r`, and the difference joins the cut). The rounding runs through the 5 mm rim band, so body colour shows at each corner. Why: a softer entry for the yarn and for the hand. Print files, tests and images rebuilt; not sliced or printed.

@@ -9,7 +9,7 @@ the bowl stays put when the yarn is pulled.
 | | |
 |---|---|
 | <img src="img/bowl.png" width="430"> | <img src="img/inside.png" width="430"> |
-| The slot side: scoop, L and the two needle holes. | From above. The opening is 158 mm; the inside is 181 mm at its widest. |
+| The slot side: scoop, L and the two needle holes. The corners where the scoop meets the rim are rounded over. | From above. The opening is 158 mm; the inside is 181 mm at its widest. |
 | <img src="img/weights.png" width="430"> | <img src="img/bottom.png" width="430"> |
 | The print at the pause, 5.6 mm up: six open channels, the near three loaded with weights. | The underside: eight recesses for stick-on feet, four shown with their feet on. |
 

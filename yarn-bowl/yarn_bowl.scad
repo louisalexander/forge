@@ -21,6 +21,7 @@ floor_fillet = 10;
 slot_w   = 6;
 scoop_w  = 38;   // extra width of the scoop at the rim
 ease     = 1.5;  // slot edges are rounded over by this radius, inside and out
+mouth_r  = 16;   // the corners where the scoop meets the rim are rounded over by this radius
 ease_n   = 10;   // in this many steps along the quarter-round (about 0.24 mm each)
 swirl    = false; // true ends the tail in a swirl (a second resting place for the yarn)
 swirl_r  = 17;   // swirl at the end of the tail: radius where the tail runs into it
@@ -112,7 +113,18 @@ module stroke2d(pts) for (i=[0:len(pts)-2]) hull() {
     translate([pts[i][0], pts[i][1]]) circle(d=pts[i][2], $fn=24);
     translate([pts[i+1][0], pts[i+1][1]]) circle(d=pts[i+1][2], $fn=24);
 }
-module slot2d() { stroke2d(stroke); polygon(top_loop); polygon(foot_loop); for (h=needle_holes) translate(h) circle(d=needle_d, $fn=48); }
+module slot2d() { stroke2d(stroke); mouth2d(); polygon(top_loop); polygon(foot_loop); for (h=needle_holes) translate(h) circle(d=needle_d, $fn=48); }
+// where the scoop breaks through the rim, the two wall corners are rounded over by mouth_r
+module mouth2d() if (mouth_r > 0) intersection() {
+    translate([-300, bowl_h - mouth_r - 1]) square([600, mouth_r + 1.3]);   // to 0.3 above the rim, so nothing ends flush with its top face
+    difference() {
+        translate([-300, bowl_h - 40]) square([600, 60]);
+        offset(r=mouth_r, $fn=96) offset(r=-mouth_r, $fn=96) difference() {
+            translate([-300, bowl_h - 40]) square([600, 40.3]);
+            stroke2d(stroke);
+        }
+    }
+}
 
 // fins under the roof of the rise and of the tail: they start 1 mm inside the slot floor, so they
 // fuse with it, and stop sup_gap short of the roof
