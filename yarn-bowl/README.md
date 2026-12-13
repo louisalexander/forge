@@ -1,15 +1,17 @@
 # yarn-bowl
 
-A weighted yarn bowl whose yarn slot is a script capital L. The yarn drops in through a long
-scoop from the rim and rests in the loops of the letter. Two holes beside the scoop park the
-needles between sessions. The outside is carved like a gouged wooden bowl, the rim and a
-pinstripe below it print in a second colour, and 8.5 oz of steel is sealed inside the floor so
-the bowl stays put when the yarn is pulled.
+A weighted yarn bowl with two faces. On the knitter's side, a long scoop from the rim ends in a
+swirl that catches the yarn, with two holes beside it to park the needles between sessions. On
+the opposite side, a serif capital L is inlaid in a second colour. The outside is carved like a
+gouged wooden bowl, the rim and a pinstripe below it print in a second colour, and 8.5 oz of
+steel is sealed inside the floor so the bowl stays put when the yarn is pulled.
 
 | | |
 |---|---|
-| <img src="img/bowl.png" width="430"> | <img src="img/inside.png" width="430"> |
-| The slot side: scoop, L and the two needle holes. The corners where the scoop meets the rim are rounded over. | From above. The opening is 158 mm; the inside is 181 mm at its widest. |
+| <img src="img/bowl.png" width="430"> | <img src="img/front.png" width="430"> |
+| The working side: scoop, swirl and the two needle holes. The corners where the scoop meets the rim are rounded over. | The other side: the inlaid L, 50 mm tall. |
+| <img src="img/inside.png" width="430"> | <img src="img/inlay.png" width="430"> |
+| From above. The opening is 158 mm; the inside is 181 mm at its widest. | The inlay as it prints, standing up, beside the fit-test patch with its pocket. |
 | <img src="img/weights.png" width="430"> | <img src="img/bottom.png" width="430"> |
 | The print at the pause, 5.6 mm up: six open channels, the near three loaded with weights. | The underside: eight recesses for stick-on feet, four shown with their feet on. |
 
@@ -36,9 +38,11 @@ It fits a 256 mm bed with room to spare.
 |---|---|
 | Filament 1 | the body: bowl and base |
 | Filament 2 | the rim and the 1 mm pinstripe below it |
+| Inlay filament | the L: about a gram. It is a separate print, so it can be any colour, decided after the bowl is made |
+| Glue | gel superglue, a few dots |
 | Weights | 34 quarter-ounce (7 g) stick-on steel wheel-weight segments, each 16.4 × 19 × 3 mm: 8.5 oz (241 g) in all. They come in strips; cut them into singles or short runs. |
 | Feet | eight stick-on rubber feet, 12 mm across and 2 mm tall |
-| Sandpaper | 220, 400 and 600 grit, 1000 optional, for the slot edges |
+| Sandpaper | 220, 400 and 600 grit, 1000 optional, for the slot and swirl edges |
 
 Measure one weight before you print. The channels are 20 mm wide and 3.8 mm deep, sized from the
 seller's listing rather than from a weight in hand. If yours differ, change `weight_seg`,
@@ -58,7 +62,8 @@ changed on disk). It is one object in four parts, with no print settings embedde
 
 1. Print upright, as the file loads, at **0.2 mm layers** with a 0.2 mm first layer. The pause
    height below depends on both.
-2. Turn **supports on**. The loops and the roof of the slot hang in mid-air and need them. The
+2. Turn **supports on**. The roof of the slot and the tongue of wall inside the swirl hang in
+   mid-air and need them. The
    blocker part is there to keep supports out of the weight channels and foot recesses.
 3. Slice, then check the preview before printing: scrub through the first 34 layers and make
    sure the six channels are empty. If there is support in them, the blocker did not load;
@@ -89,9 +94,21 @@ it bridges over them.
    clearance. Don't knock the bed or the print while you do this.
 5. Resume. The next six layers bridge 20 mm across each channel and seal the steel in.
 
+### The inlay
+
+`yarn_bowl_inlay.stl` is the L, cut from the bowl's own wall so it carries the curve and the
+carving. Print it **standing up, as the file loads**, with a brim: its layers then line up with
+the bowl's. It is 46 mm wide, 50 mm tall and between 1.1 and 2.6 mm thick.
+
+The pocket is 0.15 mm larger all round and 2.7 mm deep at most. Press the letter in dry first.
+It should go in with light finger pressure and sit flush. Being separate, it can be tried in
+several colours and pried out again; glue only the one you keep, with a few dots of gel
+superglue on the pocket floor. If the fit is wrong, change `inlay_gap` and reprint the letter,
+not the bowl.
+
 ### After printing
 
-- Break the supports out of the slot and sand its edges: 220, then 400, then 600, and 1000 if
+- Break the supports out of the slot and the swirl and sand their edges: 220, then 400, then 600, and 1000 if
   you want them glassy. Yarn catches on anything rough, so this is the step that matters.
 - Stick the eight feet into the recesses underneath. They are 0.6 mm deep, so a 2 mm foot stands
   1.4 mm proud.
@@ -103,12 +120,17 @@ Print these before the bowl. Both are cut from the real model, so they always ma
 | | |
 |---|---|
 | <img src="img/slot_test.png" width="400"> | <img src="img/texture_test.png" width="300"> |
-| `yarn_bowl_slot_test.3mf`: the wall with the whole L, both needle holes and one weight pocket, floor to rim. 76 × 152 × 119 mm. | `yarn_bowl_texture_test.stl`: a slice of the plain carved wall, upright as the bowl prints. 71 × 52 × 119 mm; add a brim. |
+| `yarn_bowl_slot_test.3mf`: the wall with the scoop, the swirl, both needle holes and one weight pocket, floor to rim. 76 × 152 × 119 mm. | `yarn_bowl_texture_test.stl`: a slice of the plain carved wall, upright as the bowl prints. 71 × 52 × 119 mm; add a brim. |
 
 The slot test has the same four parts as the bowl, so it rehearses everything: supports and the
 blocker, the pause at layer 29 with one weight in its pocket, both colour changes, breaking the
-supports out and sanding the L. Check that a weight drops in below the surface, that yarn runs
-through the slot without catching, and that your needles sit in the holes.
+supports out and sanding the swirl. Check that a weight drops in below the surface, that yarn
+runs down the scoop and stays in the eye of the swirl when pulled, and that your needles sit in
+the holes.
+
+`yarn_bowl_inlay_test.stl` is the patch of wall round the L's pocket, 55 × 62 mm, printed
+standing up with a brim. Print it in the bowl's filament, print the inlay, and try the fit and
+the colours before the bowl exists.
 
 The texture test shows how the carving looks in your filament at the bowl's own layer
 orientation.
@@ -125,9 +147,9 @@ in each tip and push a wedge in beside it. It is unprinted, so the wedge grip is
 ## Building
 
 ```sh
-make            # the four part STLs
+make            # the four part STLs and the inlay
 make print      # yarn_bowl.3mf
-make tests      # slot test 3MF, texture test STL
+make tests      # slot test 3MF, texture test and inlay fit test STLs
 make tools      # sanding_bow.stl
 make images     # README pictures -> img/*.png, from render.scad
 ```
@@ -138,10 +160,11 @@ The carved wall is slow: allow about 15 minutes for each print file. Any single 
 openscad --backend=manifold -D 'part="base"' -o out.stl yarn_bowl.scad
 ```
 
-`part` is `full`, `bowl`, `base`, `block`, `accent`, `whole_body`, `slot_test_bowl`,
+`part` is `full`, `bowl`, `base`, `block`, `accent`, `inlay`, `inlay_test`, `whole_body`, `slot_test_bowl`,
 `slot_test_base`, `slot_test_block`, `slot_test_accent`, `texture_test`, or one of the views and
 checks listed at the end of the file. `texture` is `carved`, `ripple`, `flutes`, `facets`,
-`twist`, `diamonds` or `none`. `supports = true` adds built-in break-away fins under the slot
+`twist`, `diamonds` or `none`. `inlay_font` takes any installed typeface. `slot_style = "script"`
+brings back the first design, where the slot itself was a script L. `supports = true` adds built-in break-away fins under the slot
 roofs, for printing with slicer supports off; they have never been printed.
 
 The overall proportions were inspired by the JL3D yarn bowl. Nothing here is derived from its

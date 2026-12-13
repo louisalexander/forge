@@ -12,7 +12,8 @@ not from a print. The weight segment size is from the seller's listing, not meas
 | | |
 |---|---|
 | Bowl | `bowl_a = 95.5`, `bowl_b = 108`, `bowl_zc = 69`, `bowl_h = 119`, `wall = 5`, `floor_t = 6.8`: 191 mm across (190.0 over the carving), 119 mm tall |
-| Slot | script L at 65 % set low, on a scoop from the rim; `slot_w = 6`, `scoop_w = 38`, edges eased `ease = 1.5`, rim corners rounded `mouth_r = 16` |
+| Slot | `slot_style = "swirl"`: a scoop from the rim into a counter-clockwise swirl (`swirl_r = 17`, `swirl_pitch = 11`, `swirl_turns = 1.25`); `slot_w = 6`, `scoop_w = 38`, edges eased `ease = 1.5`, rim corners rounded `mouth_r = 16` |
+| Inlay | Cochin L, `inlay_h = 50`, `inlay_s = 245`, `inlay_z = 37`, `inlay_d = 2.7`, `inlay_grow = 0.25`, `inlay_gap = 0.15`, `inlay_back = 0.1` |
 | Needle holes | `needle_d = 14`, `needle_holes = [[-95, 66], [-80, 49]]` |
 | Texture | `texture = "carved"`, `tex_n = 40`, `tex_row = 17`, `tex_depth = 1.5` |
 | Weights | 34 quarter-ounce segments (8.5 oz) in six channels: `weight_h = 3.8`, `weight_w = 20`, `weight_skin = 1.8`; pause at z = 5.6 |
@@ -78,3 +79,15 @@ The facets came out jagged in the 3MF (ridges crossing a square mesh) and too ha
 ## 2026-12-12: rounded mouth
 
 The two corners where the scoop breaks through the rim were square in elevation. `mouth_r = 16` rounds them over (`mouth2d()`, added to `slot2d()`: the wall outline near the rim is opened by `mouth_r`, and the difference joins the cut). The rounding runs through the 5 mm rim band, so body colour shows at each corner. Why: a softer entry for the yarn and for the hand. Print files, tests and images rebuilt; not sliced or printed.
+
+## 2026-12-13: the slot becomes scoop and swirl; the L moves to an inlay on the far side
+
+The owner went off the cursive letter, and wanted a better trap for the yarn than its loops gave.
+
+- `slot_style = "swirl"`: the scoop (the small L's scoop, ending at s = -22, z = 46.7) runs straight into the swirl that used to be the tail option: `swirl_r = 17`, `swirl_pitch = 11`, `swirl_turns = 1.25`, counter-clockwise seen from outside. The yarn rests in the eye, about 60 mm up, and has to unwind the swirl to leave. `slot_style = "script"` keeps the old letter-as-slot.
+- The L is now a separate inlay on the side away from the slot (`inlay_s = 245`; the slot side is centred near s = -55): Cochin, `inlay_h = 50`, baseline at `inlay_z = 37`. Why separate: printed in, it would need two colour changes on each of about 250 layers; as its own part the colour can be chosen after the bowl is printed, and a bad letter costs a ten-minute reprint. Why the far side: the round swirl and the angular serif letter clashed side by side.
+- Pocket `inlay_d = 2.7` below the uncarved surface (the carving cuts up to 1.5, so the inlay is at least 1.1 thick and 2.3 of wall is left behind it). `inlay_grow = 0.25` fattens the letter so its serif tips reach 1.5 mm. `inlay_gap = 0.15` a side, `inlay_back = 0.1` for glue. `part="inlay"` prints standing up; `part="inlay_test"` is the wall patch with the pocket.
+- `mouth2d()` now rounds only the scoop's corners (with the tall first L it had opened the rim above the top loop).
+- Checks: `yarn_bowl.stl` 242.1 cm3, one body plus the ring between the bands; base unchanged with six sealed channels; inlay one body, 0.9 cm3, 8.3 x 45.7 x 50.5 mm; inlay test one body, 12.8 cm3; slot test one body plus the two rim-gap pieces. No loose pieces.
+- Considered and dropped: curl on the L's tail (small and full-size L), the L's loops as needle rests (top loop has no cradle), an engraved L beside the swirl.
+- Not sliced, not printed. The inlay fit, the 1.1 mm thin spots and the swirl's 5 mm tongue are untested.

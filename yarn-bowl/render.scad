@@ -4,14 +4,14 @@
 include <yarn_bowl.scad>
 part = "none";         // draw nothing from yarn_bowl.scad itself
 
-view = "bowl";         // bowl | inside | weights | bottom | slot_test | texture_test
+view = "bowl";         // bowl | front | inside | weights | bottom | slot_test | texture_test | inlay
 
 steel  = "#b9bdc2";
 rubber = "#2b2b2b";
-turn   = 112;          // turns the L (which faces -x) towards the camera
+turn   = 125;          // turns the L (which faces -x) towards the camera
 
 module body()  { import("yarn_bowl.stl", convexity=10); import("yarn_bowl_base.stl", convexity=10); }
-module whole() { color(wood) body(); color(silk) import("yarn_bowl_accent.stl", convexity=10); }
+module whole() { color(wood) body(); color(silk) import("yarn_bowl_accent.stl", convexity=10); color(rose) inlay_part(); }
 
 // one quarter-ounce segment per place in the channels
 module segments() for (r=weight_rows) for (i=[0:r[1]-1])
@@ -19,6 +19,11 @@ module segments() for (r=weight_rows) for (i=[0:r[1]-1])
         cube([weight_seg[0] - 0.6, weight_seg[1], weight_seg[2]]);
 
 if (view == "bowl" || view == "inside") rotate([0, 0, turn]) whole();
+if (view == "front") rotate([0, 0, 270 - inlay_a]) whole();      // the side away from the slot, with the inlaid L
+if (view == "inlay") {                                           // the inlay beside its fit-test patch, as they print
+    color(rose) import("yarn_bowl_inlay.stl", convexity=10);
+    color(wood) translate([0, 60, 0]) import("yarn_bowl_inlay_test.stl", convexity=10);
+}
 
 // The print at the pause (z = weight_skin + weight_h): channels open, one side loaded.
 if (view == "weights") {

@@ -1,4 +1,5 @@
-// Yarn bowl with a script capital-L yarn slot, and a colour band below the rim.
+// Yarn bowl: a scoop from the rim ends in a swirl that catches the yarn; a serif capital L is inlaid on the
+// opposite side in a second colour; a colour band runs below the rim.
 // Frame: z = 0 is the bed and the underside of the bowl; the axis is z.
 // The slot is drawn on the unrolled wall in (s, z): s = mm along the wall at the widest radius,
 // s = 0 faces -x, and s grows to the right as seen from outside.
@@ -18,13 +19,14 @@ rim_r   = 2;     // rounding of rim and foot edges
 floor_fillet = 10;
 
 /* [Slot] */
+slot_style = "swirl";  // swirl: the scoop ends in a swirl | script: the scoop runs into a script L (the first design)
 slot_w   = 6;
 scoop_w  = 38;   // extra width of the scoop at the rim
 ease     = 1.5;  // slot edges are rounded over by this radius, inside and out
 mouth_r  = 16;   // the corners where the scoop meets the rim are rounded over by this radius
 ease_n   = 10;   // in this many steps along the quarter-round (about 0.24 mm each)
-swirl    = false; // true ends the tail in a swirl (a second resting place for the yarn)
-swirl_r  = 17;   // swirl at the end of the tail: radius where the tail runs into it
+swirl    = false; // script style only: true ends the L's tail in a swirl
+swirl_r  = 17;   // swirl: radius where the slot runs into it
 swirl_pitch = 11; // radius lost per turn: slot_w plus the wall left between turns
 swirl_turns = 1.25;
 // Exterior texture, carved up to tex_depth into the outside of the wall; it fades out at the foot and under the rim.
@@ -51,6 +53,18 @@ sup_groups = concat([
     [[25, 28, 31, 34],                [23, 60, 13, 13]],      // top of the swirl
 ]);
 
+/* [Inlay] */
+// A serif capital L, printed separately in the accent colour and glued into a pocket on the side away from the slot.
+inlay      = true;
+inlay_font = "Cochin";
+inlay_h    = 50;     // letter height
+inlay_s    = 245;    // centre of the letter along the wall (the slot side is centred near s = -55; half way round is 300 further)
+inlay_z    = 37;     // baseline height
+inlay_d    = 2.7;    // pocket floor, below the uncarved wall surface: tex_depth plus 1.2, so the inlay is never thinner than 1.1
+inlay_grow = 0.25;   // the letter is fattened by this much all round, which takes its serif tips to 1.5 mm
+inlay_gap  = 0.15;   // clearance round the inlay, each side
+inlay_back = 0.1;    // room behind the inlay for glue
+
 /* [Weights] */
 // Steel stick-on wheel weights, quarter-ounce (7 g) segments, sealed inside the floor in single-layer rows.
 // Pause the print at z = weight_skin + weight_h, press them in, resume.
@@ -73,6 +87,7 @@ bands = [[108, 1], [114, 6]];
 
 wood = [0.45, 0.26, 0.19];
 silk = [0.78, 0.13, 0.12];
+rose = [0.90, 0.66, 0.58];
 
 $fn = 120;
 
@@ -91,17 +106,20 @@ cp_loop2 = [[-31.1,33.05], [-29.8,41.5], [-15.5,36.3], [-5.1,28.5]];
 cp_tail  = [[-5.1,28.5], [5.3,20.7], [23.5,20.7], [28.7,36.3]];
 
 // the swirl: an inward spiral that carries on from the end of the tail, tangent to it
-swirl_a0 = atan2(cp_tail[3][1]-cp_tail[2][1], cp_tail[3][0]-cp_tail[2][0]) - 90 - atan2(swirl_pitch/(2*PI), swirl_r);
-swirl_c  = cp_tail[3] - swirl_r*[cos(swirl_a0), sin(swirl_a0)];
+is_swirl = slot_style == "swirl";
+swirl_p  = is_swirl ? cp_scoop[3] : cp_tail[3];                                             // where the swirl starts
+swirl_d  = is_swirl ? 0 : atan2(cp_tail[3][1]-cp_tail[2][1], cp_tail[3][0]-cp_tail[2][0]);  // heading there, degrees
+swirl_a0 = swirl_d - 90 - atan2(swirl_pitch/(2*PI), swirl_r);
+swirl_c  = swirl_p - swirl_r*[cos(swirl_a0), sin(swirl_a0)];
 n_swirl  = 72;
-p_swirl  = !swirl ? [] : [for (i=[1:n_swirl]) let(th = 360*swirl_turns*i/n_swirl, r = swirl_r - swirl_pitch*th/360)
+p_swirl  = !(swirl || is_swirl) ? [] : [for (i=[1:n_swirl]) let(th = 360*swirl_turns*i/n_swirl, r = swirl_r - swirl_pitch*th/360)
             swirl_c + r*[cos(swirl_a0+th), sin(swirl_a0+th)]];
 
 n_scoop = 48;
 scoop = [for (i=[0:n_scoop]) let(t=i/n_scoop, p=bez(t, cp_scoop)) [p[0], p[1], scoop_w*pow(1-t,2.2) + slot_w]];
 p_rise = seg(cp_rise); p_top = seg(cp_top); p_stem = seg(cp_stem);
 p_loop1 = seg(cp_loop1); p_loop2 = seg(cp_loop2); p_tail = seg(cp_tail);
-letter = concat([cp_rise[0]], p_rise, p_top, p_stem, p_loop1, p_loop2, p_tail, p_swirl);   // the L without the scoop
+letter = is_swirl ? p_swirl : concat([cp_rise[0]], p_rise, p_top, p_stem, p_loop1, p_loop2, p_tail, p_swirl);   // what follows the scoop
 stroke = concat(scoop, [for (p=letter) [p[0], p[1], slot_w]]);
 
 // loop interiors: these would be loose islands, so they are cut away too
@@ -113,7 +131,7 @@ module stroke2d(pts) for (i=[0:len(pts)-2]) hull() {
     translate([pts[i][0], pts[i][1]]) circle(d=pts[i][2], $fn=24);
     translate([pts[i+1][0], pts[i+1][1]]) circle(d=pts[i+1][2], $fn=24);
 }
-module slot2d() { stroke2d(stroke); mouth2d(); polygon(top_loop); polygon(foot_loop); for (h=needle_holes) translate(h) circle(d=needle_d, $fn=48); }
+module slot2d() { stroke2d(stroke); mouth2d(); if (!is_swirl) { polygon(top_loop); polygon(foot_loop); } for (h=needle_holes) translate(h) circle(d=needle_d, $fn=48); }
 // where the scoop breaks through the rim, the two wall corners are rounded over by mouth_r
 module mouth2d() if (mouth_r > 0) intersection() {
     translate([-300, bowl_h - mouth_r - 1]) square([600, mouth_r + 1.3]);   // to 0.3 above the rim, so nothing ends flush with its top face
@@ -121,7 +139,7 @@ module mouth2d() if (mouth_r > 0) intersection() {
         translate([-300, bowl_h - 40]) square([600, 60]);
         offset(r=mouth_r, $fn=96) offset(r=-mouth_r, $fn=96) difference() {
             translate([-300, bowl_h - 40]) square([600, 40.3]);
-            stroke2d(stroke);
+            stroke2d(scoop);   // the scoop only: nothing else may open the rim
         }
     }
 }
@@ -137,7 +155,7 @@ module fins2d() intersection() {
 }
 
 // wrap a 2D shape drawn in (s, z) onto the wall as a radial cut
-module wrap(r0=58, r1=104, s0=-112, s1=55.5)
+module wrap(r0=58, r1=104, s0=-112, s1=is_swirl ? 6 : 55.5)
     for (s=[s0:wrap_ds:s1])
         rotate([0,0, s/bowl_a*180/PI - 90]) rotate([90,0,0]) translate([0,0,r0])
             linear_extrude(r1-r0, scale=[r1/r0, 1]) scale([r0/bowl_a, 1])
@@ -231,14 +249,24 @@ module pockets(test=false) {
 module foot_recesses() for (i=[0:foot_n-1]) rotate([0,0, (i+0.5)*360/foot_n])
     translate([foot_r, 0, -1]) cylinder(d=foot_d, h=1+foot_inset, $fn=64);
 
-module solid(sup=false, w="all") { difference() { shell(); slot_cut(); if (w != "none") pockets(w == "test"); foot_recesses(); } if (sup) fins(); }
+// ---------- inlay ----------
+module inlay2d() translate([inlay_s, inlay_z]) offset(r=inlay_grow) resize([0, inlay_h], auto=true)
+    text("L", size=40, font=inlay_font, halign="center", $fn=64);
+module inlay_skin(d) difference() { ellipsoid(-1); ellipsoid(d); }   // the outer d of the wall
+module inlay_pocket() if (inlay) intersection() { wrap(s0=inlay_s - 40, s1=inlay_s + 40) offset(r=inlay_gap) inlay2d(); inlay_skin(inlay_d); }
+module inlay_part() intersection() { wrap(s0=inlay_s - 40, s1=inlay_s + 40) inlay2d(); inlay_skin(inlay_d - inlay_back); shell(); }
+inlay_a = 180 + inlay_s/bowl_a*180/PI;   // the direction the inlay faces
+module to_bed() translate([-bowl_a + 12, 0, -inlay_z]) rotate([0, 0, -inlay_a]) children();   // upright, facing +x, baseline on the bed
+inlay_dip = 0.32;   // how far Cochin's L reaches below its baseline at this size   // upright, facing +x, on the bed
+
+module solid(sup=false, w="all") { difference() { shell(); slot_cut(); inlay_pocket(); if (w != "none") pockets(w == "test"); foot_recesses(); } if (sup) fins(); }
 
 // ---------- colour ----------
 module band_slab() for (b=bands) translate([0,0,b[0]]) cylinder(r=200, h=b[1]);
 
 module accent() intersection() { solid(); band_slab(); }
 module bowl(sup=supports, w="all") difference() { solid(sup, w); band_slab(); }
-module full() { color(wood) bowl(false); color(silk) accent(); }
+module full() { color(wood) bowl(false); color(silk) accent(); if (inlay) color(rose) inlay_part(); }
 echo(pause_at_z = weight_skin + weight_h, segments = [for (r=weight_rows) r[1]] * [for (r=weight_rows) 1]);
 
 // ---------- tests ----------
@@ -279,6 +307,15 @@ else if (part == "bottom_view") {   // from below: foot recesses (dark) against 
     color(silk) translate([0,0,-0.2]) linear_extrude(0.2) projection(cut=true) translate([0,0,-3]) pockets();
 }
 else if (part == "shell_only") color(wood) shell();
+// the inlay as it prints: standing up, so its layers line up with the bowl's
+else if (part == "inlay") translate([0, 0, inlay_grow + inlay_dip]) to_bed() inlay_part();
+// inlay fit test: the patch of wall round the pocket, standing up; print it with the inlay and try the fit
+else if (part == "inlay_test") translate([0, 0, 6]) to_bed() intersection() {
+    bowl();
+    rotate([0, 0, inlay_a]) linear_extrude(200) polygon([[0,0], 200*[cos(17), -sin(17)], 200*[cos(17), sin(17)]]);
+    translate([0, 0, inlay_z - 6]) cylinder(r=200, h=inlay_h + 12);
+}
+else if (part == "inlay2d") inlay2d();
 // texture test: a 32 degree slice of the plain wall on the side away from the L, floor to rim, upright as the bowl prints
 else if (part == "texture_test") intersection() {
     shell();

@@ -37,19 +37,33 @@ yarn_bowl_slot_test_block.stl: $(SCAD)
 yarn_bowl_slot_test.3mf: yarn_bowl_slot_test.stl yarn_bowl_slot_test_base.stl yarn_bowl_slot_test_accent.stl yarn_bowl_slot_test_block.stl
 	python3 pack_plate.py $@ "SlotTest=yarn_bowl_slot_test.stl@1,yarn_bowl_slot_test_base.stl@1,yarn_bowl_slot_test_accent.stl@2,yarn_bowl_slot_test_block.stl@blocker"
 
+# the L inlay (accent colour, printed standing up) and a patch of wall with its pocket to try the fit
+tests: yarn_bowl_inlay_test.stl
+all: yarn_bowl_inlay.stl
+yarn_bowl_inlay.stl: $(SCAD)
+	$(OSC) -D 'part="inlay"' -o $@ $<
+yarn_bowl_inlay_test.stl: $(SCAD)
+	$(OSC) -D 'part="inlay_test"' -o $@ $<
+
 # sanding bow for the slot: the frame and four wedges on one plate, printed flat
 tools: sanding_bow.stl
 sanding_bow.stl: sanding_bow.scad
 	$(OSC) -D 'part="plate"' -o $@ $<
 
 # README images: the bowl views are drawn from the built parts
-images: img/bowl.png img/inside.png img/weights.png img/bottom.png img/slot_test.png img/texture_test.png img/sanding_bow.png
+images: img/bowl.png img/front.png img/inlay.png img/inside.png img/weights.png img/bottom.png img/slot_test.png img/texture_test.png img/sanding_bow.png
 IMG = openscad --backend=manifold --render --colorscheme=Tomorrow --viewall --autocenter
 PARTS = yarn_bowl.stl yarn_bowl_base.stl yarn_bowl_accent.stl
 
 img/bowl.png: render.scad $(SCAD) $(PARTS)
 	@mkdir -p img
 	$(IMG) -D 'view="bowl"' --camera=0,0,0,72,0,0,0 --imgsize=1000,820 -o $@ $<
+img/front.png: render.scad $(SCAD) $(PARTS)
+	@mkdir -p img
+	$(IMG) -D 'view="front"' --camera=0,0,0,72,0,0,0 --imgsize=1000,820 -o $@ $<
+img/inlay.png: render.scad $(SCAD) yarn_bowl_inlay.stl yarn_bowl_inlay_test.stl
+	@mkdir -p img
+	$(IMG) -D 'view="inlay"' --camera=0,0,0,70,0,70,0 --imgsize=900,700 -o $@ $<
 img/inside.png: render.scad $(SCAD) $(PARTS)
 	@mkdir -p img
 	$(IMG) -D 'view="inside"' --camera=0,0,0,38,0,0,0 --imgsize=1000,860 -o $@ $<
