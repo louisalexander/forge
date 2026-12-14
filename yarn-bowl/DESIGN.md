@@ -13,7 +13,7 @@ not from a print. The weight segment size is from the seller's listing, not meas
 |---|---|
 | Bowl | `bowl_a = 95.5`, `bowl_b = 108`, `bowl_zc = 69`, `bowl_h = 119`, `wall = 5`, `floor_t = 6.8`: 191 mm across (190.0 over the carving), 119 mm tall |
 | Slot | `slot_style = "swirl"`: a scoop from the rim into a counter-clockwise swirl (`swirl_r = 17`, `swirl_pitch = 11`, `swirl_turns = 1.25`); `slot_w = 6`, `scoop_w = 38`, edges eased `ease = 1.5`, rim corners rounded `mouth_r = 16` |
-| Inlay | Cochin L, `inlay_h = 50`, `inlay_s = 245`, `inlay_z = 37`, `inlay_d = 2.7`, `inlay_grow = 0.25`, `inlay_gap = 0.15`, `inlay_back = 0.1` |
+| Inlay | Cochin L in a smooth field (`inlay_field = [31, 33, 1.45]`), `inlay_h = 50`, `inlay_s = 245`, `inlay_z = 37`, `inlay_d = 1.6`, `inlay_grow = 0.25`, `inlay_gap = 0.15`, `inlay_back = 0.1` |
 | Needle holes | `needle_d = 14`, `needle_holes = [[-95, 66], [-80, 49]]` |
 | Texture | `texture = "carved"`, `tex_n = 40`, `tex_row = 17`, `tex_depth = 1.5` |
 | Weights | 34 quarter-ounce segments (8.5 oz) in six channels: `weight_h = 3.8`, `weight_w = 20`, `weight_skin = 1.8`; pause at z = 5.6 |
@@ -101,3 +101,23 @@ The owner went off the cursive letter, and wanted a better trap for the yarn tha
 - `make check-inlay` (Bambu Studio CLI): 31 m 51 s, 4.68 g, Supertack Plate, 0 support lines in the G-code.
 - Bambu Studio reported 7 non-manifold edges and reversed faces on the first file. Cause: the strips' rounded corners were tangent to the plate's outline and their back faces lay in the plate's back face, leaving edges shared by four faces. Fix: the strips stop 0.3 short of the plate's back, the plate is 0.3 larger all round than the strips' hull, and the strips are opened by 0.9 instead of 0.5. `pack_plate.py` now warns about any part with an edge not shared by exactly two faces; all thirteen STLs pass.
 - Not printed. Untested: whether the tabs print and snap cleanly, bed hold of the foot without a brim, the serif undersides over a 0.2 gap.
+
+### A smooth inlay in a smooth field (2026-12-13)
+
+The inlay had been cut from the carved wall, so the gouges ran across the letter: not how an inlay looks, 1.1 mm thin in the dips, and broken up in silk.
+
+- `tex_field()` fades the carving out round the letter: fully out inside an oval of half-axes `inlay_field = [31, 33]` mm centred on the letter's outline (`inlay_fc`), fully back at 1.45 times that.
+- `inlay_d = 1.6` (was 2.7): the inlay is an even 1.5 mm and 3.4 mm of wall is left behind it. `sup_front = 0.4` (was 1.2).
+- The texture test slice moved 60 degrees round, clear of the field; the piece is unchanged in size.
+- Checks: bowl 246.8 cm3, one body plus the rim-gap ring; inlay 0.9 cm3, one body; support 2.8 cm3, one body; fit test 16.0 cm3; all meshes clean; `inlay_front_check` empty. `make check-inlay`: 30 m 41 s, 4.50 g, Supertack Plate, 0 support lines.
+- Not printed.
+
+### Smooth variant (2026-12-13)
+
+`make smooth` -> `yarn_bowl_smooth.3mf`: the bowl built with `texture="none"`, as an alternative to the carved one, not a replacement. Parts `yarn_bowl_smooth.stl` (296.0 cm3), `yarn_bowl_smooth_base.stl` (79.2 cm3, six sealed channels) and `yarn_bowl_smooth_accent.stl` (14.6 cm3), with the same support blocker; 191.0 mm across; meshes clean, no loose pieces. The inlay built with `texture="none"` has the same size and volume as the carved bowl's (46.3 x 8.1 x 50.5 mm, 0.9 cm3), so one inlay and one support serve both. No separate smooth slot test. Not sliced, not printed.
+
+### Packer precision fix; a 0.08 mm inlay file (2026-12-14)
+
+- Bambu Studio reported "reversed faces detected" on `yarn_bowl_smooth.3mf`. Cause: `pack_2color.py` wrote vertices with `%g` (six significant digits), so on a 190 mm part vertices closer than about 0.001 mm were written as the same point. Merged, that left thousands of collapsed triangles and four backwards edges in the bowl body of `yarn_bowl.3mf`, `yarn_bowl_smooth.3mf` and `yarn_bowl_slot_test.3mf`. Fix: `%.5f`. All five 3MFs repacked; read back with equal vertices merged, every part has 0 collapsed triangles, 0 bad edges, 0 backwards edges. The STLs were never affected.
+- `yarn_bowl_inlay_print_fine.3mf`: the same inlay and support with `0.08mm High Quality @BBL P2S` (`INLAY_PROCESS`), same overrides. `make check-inlay-fine`: 1 h 17 m, 4.64 g, layer height 0.08, 0 support lines. Not printed.
+- The pause for the weights assumes the bowl at 0.20 mm (z = 5.6, pause at layer 29). 0.16 mm gives layer 36 and 0.08 mm layer 71; 0.24 and 0.12 mm have no layer boundary at 5.6.

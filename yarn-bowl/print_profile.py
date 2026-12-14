@@ -15,7 +15,8 @@ import zipfile
 
 PROFILES = "/Applications/BambuStudio.app/Contents/Resources/profiles/BBL"
 MACHINE = "Bambu Lab P2S 0.4 nozzle"
-PROCESS = "0.20mm Standard @BBL P2S"            # the bowl's layer height, so the layer lines match
+# the bowl's layer height by default; INLAY_PROCESS picks another preset (the fine file uses 0.08 mm)
+PROCESS = os.environ.get("INLAY_PROCESS", "0.20mm Standard @BBL P2S")
 FILAMENT = "Bambu PLA Silk+ @BBL P2S"            # swap in Studio for another colour or material
 
 PROCESS_SET = {
@@ -25,7 +26,7 @@ PROCESS_SET = {
     # A brim would fuse to the bottom edge of the front. The modelled support has its own pad.
     "brim_type": "no_brim",
     "curr_bed_type": "Supertack Plate",
-    # The letter is 1.1 to 2.6 mm thick: all walls, and slow on the outside for the silk finish.
+    # The letter is 1.5 mm thick: all walls, and slow on the outside for the silk finish.
     "wall_loops": "4",
     "outer_wall_speed": "60",
     "inner_wall_speed": "100",

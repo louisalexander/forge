@@ -48,7 +48,9 @@ def mesh_xml(obj_id, tris):
         if len(set(ids)) == 3:
             faces.append(ids)
     out = [f'  <object id="{obj_id}" type="model">\n   <mesh>\n    <vertices>\n']
-    out += [f'     <vertex x="{x:g}" y="{y:g}" z="{z:g}"/>\n' for x, y, z in verts]
+    # .5f, not g: g keeps six significant digits, which wrote distinct vertices of a 190 mm part
+    # as the same point and left collapsed triangles (Bambu Studio: "reversed faces detected")
+    out += [f'     <vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>\n' for x, y, z in verts]
     out.append('    </vertices>\n    <triangles>\n')
     out += [f'     <triangle v1="{a}" v2="{b}" v3="{c}"/>\n' for a, b, c in faces]
     out.append('    </triangles>\n   </mesh>\n  </object>\n')

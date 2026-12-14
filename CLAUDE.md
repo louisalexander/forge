@@ -39,6 +39,7 @@ cd stocking-hanger && make MANTLE=25.4    # any mantle thickness from one parame
 cd yarn-bowl && make print && make tests  # yarn_bowl.3mf (bowl, base, accent, support blocker); slot + texture tests; ~15 min each
 cd yarn-bowl && make tools                # sanding_bow.stl
 cd yarn-bowl && make check-inlay          # slice yarn_bowl_inlay_print.3mf (modelled support, Super Tack): time, grams, no slicer support
+cd yarn-bowl && make check-inlay-fine     # the same for yarn_bowl_inlay_print_fine.3mf (0.08 mm layers)
 cd <project> && make images               # README pictures -> img/*.png, in every project
 openscad --backend=manifold -D 'part="lid"' -o out.stl trim_case.scad   # any single part
 ```

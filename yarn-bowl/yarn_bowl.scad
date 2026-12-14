@@ -29,7 +29,8 @@ swirl    = false; // script style only: true ends the L's tail in a swirl
 swirl_r  = 17;   // swirl: radius where the slot runs into it
 swirl_pitch = 11; // radius lost per turn: slot_w plus the wall left between turns
 swirl_turns = 1.25;
-// Exterior texture, carved up to tex_depth into the outside of the wall; it fades out at the foot and under the rim.
+// Exterior texture, carved up to tex_depth into the outside of the wall; it fades out at the foot, under the rim
+// and in a smooth oval field round the inlay.
 texture   = "carved";  // none | carved | ripple | flutes | facets | twist | diamonds
 tex_n     = 40;       // ridges round the bowl (even)
 tex_depth = 1.5;      // deepest cut
@@ -60,7 +61,10 @@ inlay_font = "Cochin";
 inlay_h    = 50;     // letter height
 inlay_s    = 245;    // centre of the letter along the wall (the slot side is centred near s = -55; half way round is 300 further)
 inlay_z    = 37;     // baseline height
-inlay_d    = 2.7;    // pocket floor, below the uncarved wall surface: tex_depth plus 1.2, so the inlay is never thinner than 1.1
+inlay_d    = 1.6;    // pocket depth. The carving fades out round the letter, so the inlay is smooth and an even 1.5 thick
+inlay_field = [31, 33, 1.45];   // the smooth field: half width and half height of the oval where the carving is fully out,
+                                // and how many times larger the oval is where it is fully back
+inlay_fc   = [inlay_s + 1.5, inlay_z + inlay_h/2];   // centre of the field: the middle of the letter's outline
 inlay_grow = 0.25;   // the letter is fattened by this much all round, which takes its serif tips to 1.5 mm
 inlay_gap  = 0.15;   // clearance round the inlay, each side
 inlay_back = 0.1;    // room behind the inlay for glue
@@ -214,9 +218,12 @@ function tex_u(i, z) = let(k = floor(i/tex_m), t = (i - k*tex_m)/tex_m)
     : texture == "twist" ? i/tex_m - z*tex_twist
     : i/tex_m;
 function tex_fi(i, z) = (texture == "facets" || texture == "flutes" || texture == "twist") ? abs(sin(180*(i % tex_m)/tex_m)) : tex_f(i/tex_m, z);
+// 0 inside the smooth field round the inlay, 1 where the carving is fully back
+function tex_field(th, z) = !inlay ? 1 : let(da = th - (180 + inlay_fc[0]/bowl_a*180/PI), d = da - 360*round(da/360),
+    e = norm([d*PI/180*bowl_a/inlay_field[0], (z - inlay_fc[1])/inlay_field[1]])) sm(e, 1, inlay_field[2]);
 function tex_pt(i, z) = let(th = 360*tex_u(i, z)/tex_n,
         r = bowl_a*sqrt(1 - pow((z - bowl_zc)/bowl_b, 2))
-            - tex_depth * sm(z, 3, 12) * (1 - sm(z, bowl_h - 13, bowl_h - 5)) * pow(tex_fi(i, z), 0.8))
+            - tex_depth * sm(z, 3, 12) * (1 - sm(z, bowl_h - 13, bowl_h - 5)) * tex_field(th, z) * pow(tex_fi(i, z), 0.8))
     [r*cos(th), r*sin(th), z];
 module tex_outer() {
     pts = concat([for (j=[0:tex_nz], i=[0:tex_nt-1]) tex_pt(i, -2 + j*tex_dz)],
@@ -269,7 +276,7 @@ sup_xy    = 0.4;        // gap between the strips and the letter's edges
 sup_z     = 0.2;        // gap under the serifs, one layer
 sup_span  = [-23, 4];   // s range of the top serif's overhangs, from inlay_s
 sup_stem  = -10.7;      // centre of the stem, from inlay_s
-sup_front = 1.2;        // the strips start this far behind the uncarved surface
+sup_front = 0.4;        // the strips start this far behind the wall surface
 sup_back  = 1.2;        // the plate ends this far behind the pocket floor
 sup_tab   = [1.6, 0.6]; // one tab: width, height
 sup_zb    = inlay_z - inlay_grow - inlay_dip;   // the letter's lowest point: the bed
@@ -358,11 +365,11 @@ else if (part == "inlay_tab_check") intersection() { inlay_support(); inlay_part
 else if (part == "inlay_view") translate([0, 0, inlay_grow + inlay_dip]) to_bed() { color(rose) inlay_part(); color([0.55,0.6,0.65]) inlay_support(); }
 else if (part == "sup2d") { color("gold") inlay2d(); color("gray") translate([0,0,-1]) sup_strips2d(); color("red") translate([0,0,1]) sup_tabs2d(); }
 else if (part == "inlay2d") inlay2d();
-// texture test: a 32 degree slice of the plain wall on the side away from the L, floor to rim, upright as the bowl prints
-else if (part == "texture_test") intersection() {
+// texture test: a 32 degree slice of the plain carved wall, floor to rim, upright as the bowl prints
+else if (part == "texture_test") rotate([0, 0, -60]) intersection() {
     shell();
     difference() {
-        linear_extrude(bowl_h + 1) polygon([[0,0], 200*[cos(16), -sin(16)], 200*[cos(16), sin(16)]]);
+        rotate([0, 0, 60]) linear_extrude(bowl_h + 1) polygon([[0,0], 200*[cos(16), -sin(16)], 200*[cos(16), sin(16)]]);   // clear of the slot and of the inlay's smooth field
         translate([0,0,-1]) cylinder(r=25, h=200);
     }
 }

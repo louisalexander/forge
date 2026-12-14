@@ -1,7 +1,7 @@
 # Yarn bowl: STLs, the two-colour print file for the whole bowl, and the slot test piece.
 SCAD = yarn_bowl.scad
 OSC  = openscad --backend=manifold --export-format=binstl
-.PHONY: all print tests tools images clean check-inlay
+.PHONY: all print tests tools images clean check-inlay check-inlay-fine smooth
 
 # the bowl in parts: the base with the weight channels and the bowl above it (dark wood, filament 1),
 # the pale rim and pinstripe (filament 2), and a support blocker over the base
@@ -20,6 +20,20 @@ yarn_bowl_block.stl: $(SCAD)
 print: yarn_bowl.3mf
 yarn_bowl.3mf: yarn_bowl.stl yarn_bowl_base.stl yarn_bowl_accent.stl yarn_bowl_block.stl
 	python3 pack_plate.py $@ "YarnBowl=yarn_bowl.stl@1,yarn_bowl_base.stl@1,yarn_bowl_accent.stl@2,yarn_bowl_block.stl@blocker"
+
+# the smooth variant: the same bowl with no carving (texture="none"). The inlay is the same part:
+# the carved bowl is smooth round the letter too, so one inlay fits both.
+SMOOTH = -D 'texture="none"'
+smooth: yarn_bowl_smooth.3mf
+yarn_bowl_smooth.stl: $(SCAD)
+	$(OSC) $(SMOOTH) -D 'part="bowl"' -o $@ $<
+yarn_bowl_smooth_base.stl: $(SCAD)
+	$(OSC) $(SMOOTH) -D 'part="base"' -o $@ $<
+yarn_bowl_smooth_accent.stl: $(SCAD)
+	$(OSC) $(SMOOTH) -D 'part="accent"' -o $@ $<
+yarn_bowl_smooth.3mf: yarn_bowl_smooth.stl yarn_bowl_smooth_base.stl yarn_bowl_smooth_accent.stl yarn_bowl_block.stl
+	python3 pack_plate.py $@ "YarnBowlSmooth=yarn_bowl_smooth.stl@1,yarn_bowl_smooth_base.stl@1,yarn_bowl_smooth_accent.stl@2,yarn_bowl_block.stl@blocker"
+print: yarn_bowl_smooth.3mf
 
 # slot test piece: a wall sector with the whole L slot and the needle holes, floor to rim, in the same parts
 tests: yarn_bowl_slot_test.3mf yarn_bowl_texture_test.stl
@@ -63,6 +77,25 @@ BAMBU ?= /Applications/BambuStudio.app/Contents/MacOS/BambuStudio
 print: yarn_bowl_inlay_print.3mf
 yarn_bowl_inlay_print.3mf: yarn_bowl_inlay.stl yarn_bowl_inlay_support.stl .build/print/project_settings.config pack_plate.py
 	python3 pack_plate.py --settings .build/print/project_settings.config $@ "Inlay=yarn_bowl_inlay.stl@1,yarn_bowl_inlay_support.stl@1"
+# the same inlay at 0.08 mm layers (0.08mm High Quality), for a smoother face
+FINE = 0.08mm High Quality @BBL P2S
+.build/print_fine/project_settings.config: print_profile.py yarn_bowl_inlay.stl
+	INLAY_PROCESS="$(FINE)" python3 print_profile.py .build/print_fine
+	$(BAMBU) --slice 0 --outputdir $(CURDIR)/.build/print_fine/seed \
+		--load-settings ".build/print_fine/machine.json;.build/print_fine/process.json" \
+		--load-filaments ".build/print_fine/filament.json" \
+		--export-3mf seed.3mf yarn_bowl_inlay.stl > .build/print_fine/seed.log 2>&1
+	python3 print_profile.py --project .build/print_fine/seed/seed.3mf $@
+print: yarn_bowl_inlay_print_fine.3mf
+yarn_bowl_inlay_print_fine.3mf: yarn_bowl_inlay.stl yarn_bowl_inlay_support.stl .build/print_fine/project_settings.config pack_plate.py
+	python3 pack_plate.py --settings .build/print_fine/project_settings.config $@ "InlayFine=yarn_bowl_inlay.stl@1,yarn_bowl_inlay_support.stl@1"
+check-inlay-fine: yarn_bowl_inlay_print_fine.3mf
+	@mkdir -p .build/print_fine/slice
+	@$(BAMBU) --slice 0 --outputdir $(CURDIR)/.build/print_fine/slice $< > .build/print_fine/slice.log 2>&1; echo "slicer exit $$?"
+	@grep -m1 -h "total estimated time\|model printing time" .build/print_fine/slice/*.gcode || true
+	@grep -m1 -h "total filament weight\|filament used \[g\]" .build/print_fine/slice/*.gcode || true
+	@grep -m1 -h "^; layer_height = " .build/print_fine/slice/*.gcode || true
+	@echo "support lines in g-code: $$(grep -c 'FEATURE: Support' .build/print_fine/slice/*.gcode)"
 # slice the inlay print file and report time, filament and whether any slicer support appeared
 check-inlay: yarn_bowl_inlay_print.3mf
 	@mkdir -p .build/print/slice && rm -f .build/print/slice/*
@@ -78,7 +111,7 @@ sanding_bow.stl: sanding_bow.scad
 	$(OSC) -D 'part="plate"' -o $@ $<
 
 # README images: the bowl views are drawn from the built parts
-images: img/bowl.png img/front.png img/inlay.png img/inlay_support.png img/inside.png img/weights.png img/bottom.png img/slot_test.png img/texture_test.png img/sanding_bow.png
+images: img/smooth.png img/smooth_front.png img/bowl.png img/front.png img/inlay.png img/inlay_support.png img/inside.png img/weights.png img/bottom.png img/slot_test.png img/texture_test.png img/sanding_bow.png
 IMG = openscad --backend=manifold --render --colorscheme=Tomorrow --viewall --autocenter
 PARTS = yarn_bowl.stl yarn_bowl_base.stl yarn_bowl_accent.stl
 
@@ -88,6 +121,13 @@ img/bowl.png: render.scad $(SCAD) $(PARTS)
 img/front.png: render.scad $(SCAD) $(PARTS)
 	@mkdir -p img
 	$(IMG) -D 'view="front"' --camera=0,0,0,72,0,0,0 --imgsize=1000,820 -o $@ $<
+SMOOTH_PARTS = yarn_bowl_smooth.stl yarn_bowl_smooth_base.stl yarn_bowl_smooth_accent.stl
+img/smooth.png: render.scad $(SCAD) $(SMOOTH_PARTS)
+	@mkdir -p img
+	$(IMG) -D 'view="bowl"' -D 'variant="_smooth"' --camera=0,0,0,72,0,0,0 --imgsize=1000,820 -o $@ $<
+img/smooth_front.png: render.scad $(SCAD) $(SMOOTH_PARTS)
+	@mkdir -p img
+	$(IMG) -D 'view="front"' -D 'variant="_smooth"' --camera=0,0,0,72,0,0,0 --imgsize=1000,820 -o $@ $<
 img/inlay.png: render.scad $(SCAD) yarn_bowl_inlay.stl yarn_bowl_inlay_test.stl
 	@mkdir -p img
 	$(IMG) -D 'view="inlay"' --camera=0,0,0,70,0,70,0 --imgsize=900,700 -o $@ $<

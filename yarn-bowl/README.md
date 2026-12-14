@@ -9,7 +9,7 @@ steel is sealed inside the floor so the bowl stays put when the yarn is pulled.
 | | |
 |---|---|
 | <img src="img/bowl.png" width="430"> | <img src="img/front.png" width="430"> |
-| The working side: scoop, swirl and the two needle holes. The corners where the scoop meets the rim are rounded over. | The other side: the inlaid L, 50 mm tall. |
+| The working side: scoop, swirl and the two needle holes. The corners where the scoop meets the rim are rounded over. | The other side: the inlaid L, 50 mm tall, in a smooth field where the carving fades out. |
 | <img src="img/inside.png" width="430"> | <img src="img/inlay.png" width="430"> |
 | From above. The opening is 158 mm; the inside is 181 mm at its widest. | The inlay as it prints, standing up, beside the fit-test patch with its pocket. |
 | <img src="img/weights.png" width="430"> | <img src="img/bottom.png" width="430"> |
@@ -27,7 +27,7 @@ steel is sealed inside the floor so the bowl stays put when the yarn is pulled.
 | Tall | 119 mm |
 | Opening | 158 mm |
 | Inside | 181 mm wide, about 112 mm deep |
-| Wall / floor | 5 mm (3.5 mm at the deepest carving) / 6.8 mm |
+| Wall / floor | 5 mm (3.5 mm at the deepest carving, 3.4 mm behind the inlay) / 6.8 mm |
 | Needle holes | two, 14 mm |
 
 It fits a 256 mm bed with room to spare.
@@ -101,12 +101,13 @@ it bridges over them.
 Open **`yarn_bowl_inlay_print.3mf`**. It is the L (rose) and a modelled support (grey) as one
 object, with its settings embedded: P2S, 0.2 mm layers, **Super Tack plate**, slicer supports
 **off**, brim **off**, four walls, a slow outer wall and seams at the back. Sliced with Bambu
-PLA Silk+ it comes to **32 minutes and 4.7 g**, with no slicer support in the G-code. For
+PLA Silk+ it comes to **31 minutes and 4.5 g**, with no slicer support in the G-code. For
 another colour or material, change the filament in Studio and nothing else.
 
-The letter is cut from the bowl's own wall, so it carries the curve and the carving, and it
-prints standing on its foot so its layers line up with the bowl's. It is 46 mm wide, 50 mm tall
-and between 1.1 and 2.6 mm thick. The support never touches its front:
+The carving fades out in a smooth oval around the letter, as a carver would leave a field for
+an inlay, so the letter's face is smooth and it is an even 1.5 mm thick. It is cut from the
+bowl's own wall, so it carries the wall's curve, and it prints standing on its foot so its
+layers line up with the bowl's. It is 46 mm wide and 50 mm tall. The support never touches its front:
 
 - two strips stand beside the stem, under the overhanging top serifs, 0.4 mm clear of the
   letter's edges and one layer below the serifs;
@@ -117,7 +118,7 @@ After printing, rock the support backwards: the tabs snap, and the strips fall a
 the serifs. Shave the five tab stubs off the back with a knife so the letter sits flat.
 `yarn_bowl_inlay.stl` and `yarn_bowl_inlay_support.stl` are the two parts on their own.
 
-The pocket is 0.15 mm larger all round and 2.7 mm deep at most. Press the letter in dry first.
+The pocket is 0.15 mm larger all round and 1.6 mm deep. Press the letter in dry first.
 It should go in with light finger pressure and sit flush. Being separate, it can be tried in
 several colours and pried out again; glue only the one you keep, with a few dots of gel
 superglue on the pocket floor. If the fit is wrong, change `inlay_gap` and reprint the letter,
@@ -129,6 +130,23 @@ not the bowl.
   you want them glassy. Yarn catches on anything rough, so this is the step that matters.
 - Stick the eight feet into the recesses underneath. They are 0.6 mm deep, so a 2 mm foot stands
   1.4 mm proud.
+
+`yarn_bowl_inlay_print_fine.3mf` is the same letter and support at 0.08 mm layers for a smoother
+face: 1 h 17 min, 4.6 g.
+
+## Smooth variant
+
+| | |
+|---|---|
+| <img src="img/smooth.png" width="430"> | <img src="img/smooth_front.png" width="430"> |
+| The working side, no carving. | The inlay side. |
+
+`yarn_bowl_smooth.3mf` is the same bowl with a plain, smooth outside: same slot, swirl, needle
+holes, weights, feet and inlay pocket, and the same four parts and print steps. It is exactly
+191 mm across and uses a little more plastic (the body is 296 cm³ against 247 cm³). The inlay
+is the same part for both bowls, since the carved bowl is smooth round the letter too, so
+`yarn_bowl_inlay_print.3mf` serves either. The slot test and the inlay fit test are cut from
+the carved bowl, but the slot, the pocket and the pause are identical, so they stand for both.
 
 ## Test pieces
 
@@ -165,7 +183,8 @@ in each tip and push a wedge in beside it. It is unprinted, so the wedge grip is
 
 ```sh
 make            # the four part STLs and the inlay
-make print      # yarn_bowl.3mf, yarn_bowl_inlay_print.3mf (needs Bambu Studio)
+make print      # yarn_bowl.3mf, yarn_bowl_smooth.3mf, yarn_bowl_inlay_print.3mf (needs Bambu Studio)
+make smooth     # just the smooth variant
 make check-inlay  # slice the inlay file: time, grams, bed, and that no slicer support appears
 make tests      # slot test 3MF, texture test and inlay fit test STLs
 make tools      # sanding_bow.stl

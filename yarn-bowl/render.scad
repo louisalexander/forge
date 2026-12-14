@@ -10,8 +10,9 @@ steel  = "#b9bdc2";
 rubber = "#2b2b2b";
 turn   = 125;          // turns the L (which faces -x) towards the camera
 
-module body()  { import("yarn_bowl.stl", convexity=10); import("yarn_bowl_base.stl", convexity=10); }
-module whole() { color(wood) body(); color(silk) import("yarn_bowl_accent.stl", convexity=10); color(rose) inlay_part(); }
+variant = "";         // "" the carved bowl | "_smooth" the smooth variant
+module body()  { import(str("yarn_bowl", variant, ".stl"), convexity=10); import(str("yarn_bowl", variant, "_base.stl"), convexity=10); }
+module whole() { color(wood) body(); color(silk) import(str("yarn_bowl", variant, "_accent.stl"), convexity=10); color(rose) inlay_part(); }
 
 // one quarter-ounce segment per place in the channels
 module segments() for (r=weight_rows) for (i=[0:r[1]-1])
