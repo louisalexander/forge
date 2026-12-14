@@ -1,7 +1,7 @@
 # Yarn bowl: STLs, the two-colour print file for the whole bowl, and the slot test piece.
 SCAD = yarn_bowl.scad
 OSC  = openscad --backend=manifold --export-format=binstl
-.PHONY: all print tests tools images clean
+.PHONY: all print tests tools images clean check-inlay
 
 # the bowl in parts: the base with the weight channels and the bowl above it (dark wood, filament 1),
 # the pale rim and pinstripe (filament 2), and a support blocker over the base
@@ -45,13 +45,40 @@ yarn_bowl_inlay.stl: $(SCAD)
 yarn_bowl_inlay_test.stl: $(SCAD)
 	$(OSC) -D 'part="inlay_test"' -o $@ $<
 
+# the modelled support for the inlay, and the inlay's own print file: inlay and support as one
+# object, with P2S / Super Tack / no slicer supports / no brim embedded (print_profile.py).
+# Bambu Studio's CLI merges the profiles into project settings first (it segfaults on a 3MF
+# that has none, hence the seed).
+all: yarn_bowl_inlay_support.stl
+yarn_bowl_inlay_support.stl: $(SCAD)
+	$(OSC) -D 'part="inlay_support"' -o $@ $<
+BAMBU ?= /Applications/BambuStudio.app/Contents/MacOS/BambuStudio
+.build/print/project_settings.config: print_profile.py yarn_bowl_inlay.stl
+	python3 print_profile.py .build/print
+	$(BAMBU) --slice 0 --outputdir $(CURDIR)/.build/print/seed \
+		--load-settings ".build/print/machine.json;.build/print/process.json" \
+		--load-filaments ".build/print/filament.json" \
+		--export-3mf seed.3mf yarn_bowl_inlay.stl > .build/print/seed.log 2>&1
+	python3 print_profile.py --project .build/print/seed/seed.3mf $@
+print: yarn_bowl_inlay_print.3mf
+yarn_bowl_inlay_print.3mf: yarn_bowl_inlay.stl yarn_bowl_inlay_support.stl .build/print/project_settings.config pack_plate.py
+	python3 pack_plate.py --settings .build/print/project_settings.config $@ "Inlay=yarn_bowl_inlay.stl@1,yarn_bowl_inlay_support.stl@1"
+# slice the inlay print file and report time, filament and whether any slicer support appeared
+check-inlay: yarn_bowl_inlay_print.3mf
+	@mkdir -p .build/print/slice && rm -f .build/print/slice/*
+	@$(BAMBU) --slice 0 --outputdir $(CURDIR)/.build/print/slice $< > .build/print/slice.log 2>&1; echo "slicer exit $$?"
+	@grep -m1 -h "total estimated time\|model printing time" .build/print/slice/*.gcode || true
+	@grep -m1 -h "total filament weight\|filament used \[g\]" .build/print/slice/*.gcode || true
+	@grep -m1 -h "curr_bed_type" .build/print/slice/*.gcode || true
+	@echo "support lines in g-code: $$(grep -c 'FEATURE: Support' .build/print/slice/*.gcode)"
+
 # sanding bow for the slot: the frame and four wedges on one plate, printed flat
 tools: sanding_bow.stl
 sanding_bow.stl: sanding_bow.scad
 	$(OSC) -D 'part="plate"' -o $@ $<
 
 # README images: the bowl views are drawn from the built parts
-images: img/bowl.png img/front.png img/inlay.png img/inside.png img/weights.png img/bottom.png img/slot_test.png img/texture_test.png img/sanding_bow.png
+images: img/bowl.png img/front.png img/inlay.png img/inlay_support.png img/inside.png img/weights.png img/bottom.png img/slot_test.png img/texture_test.png img/sanding_bow.png
 IMG = openscad --backend=manifold --render --colorscheme=Tomorrow --viewall --autocenter
 PARTS = yarn_bowl.stl yarn_bowl_base.stl yarn_bowl_accent.stl
 
@@ -64,6 +91,9 @@ img/front.png: render.scad $(SCAD) $(PARTS)
 img/inlay.png: render.scad $(SCAD) yarn_bowl_inlay.stl yarn_bowl_inlay_test.stl
 	@mkdir -p img
 	$(IMG) -D 'view="inlay"' --camera=0,0,0,70,0,70,0 --imgsize=900,700 -o $@ $<
+img/inlay_support.png: $(SCAD)
+	@mkdir -p img
+	$(IMG) -D 'part="inlay_view"' --camera=0,0,0,62,0,28,0 --imgsize=900,760 -o $@ $<
 img/inside.png: render.scad $(SCAD) $(PARTS)
 	@mkdir -p img
 	$(IMG) -D 'view="inside"' --camera=0,0,0,38,0,0,0 --imgsize=1000,860 -o $@ $<

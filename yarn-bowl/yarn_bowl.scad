@@ -256,8 +256,44 @@ module inlay_skin(d) difference() { ellipsoid(-1); ellipsoid(d); }   // the oute
 module inlay_pocket() if (inlay) intersection() { wrap(s0=inlay_s - 40, s1=inlay_s + 40) offset(r=inlay_gap) inlay2d(); inlay_skin(inlay_d); }
 module inlay_part() intersection() { wrap(s0=inlay_s - 40, s1=inlay_s + 40) inlay2d(); inlay_skin(inlay_d - inlay_back); shell(); }
 inlay_a = 180 + inlay_s/bowl_a*180/PI;   // the direction the inlay faces
-module to_bed() translate([-bowl_a + 12, 0, -inlay_z]) rotate([0, 0, -inlay_a]) children();   // upright, facing +x, baseline on the bed
+module to_bed() rotate([0, 0, -90]) translate([-bowl_a + 12, 0, -inlay_z]) rotate([0, 0, -inlay_a]) children();   // upright, front towards -y (the plate's front), baseline on the bed
 inlay_dip = 0.32;   // how far Cochin's L reaches below its baseline at this size   // upright, facing +x, on the bed
+
+// ---------- inlay support ----------
+// A printed support for the inlay standing on its foot. Nothing touches the letter's front:
+//  - two strips stand in the plane of the letter under the overhanging top serifs, a gap away;
+//  - a plate behind the stem joins them into a channel, with a gusset and a pad for the bed;
+//  - five small tabs tie the plate to the back of the stem (the glue face) and break off.
+// The positions are for Cochin's L at inlay_h = 50: re-measure them for another letter.
+sup_xy    = 0.4;        // gap between the strips and the letter's edges
+sup_z     = 0.2;        // gap under the serifs, one layer
+sup_span  = [-23, 4];   // s range of the top serif's overhangs, from inlay_s
+sup_stem  = -10.7;      // centre of the stem, from inlay_s
+sup_front = 1.2;        // the strips start this far behind the uncarved surface
+sup_back  = 1.2;        // the plate ends this far behind the pocket floor
+sup_tab   = [1.6, 0.6]; // one tab: width, height
+sup_zb    = inlay_z - inlay_grow - inlay_dip;   // the letter's lowest point: the bed
+sup_ang   = 180 + (inlay_s + sup_stem)/bowl_a*180/PI;
+module wrapi() wrap(s0=inlay_s - 40, s1=inlay_s + 40) children();
+module inlay_shadow2d() for (k=[0:110]) translate([0, -0.5*k]) inlay2d();
+// opened by 0.9, so no neck or sliver under 1.8 mm survives (a pinch leaves edges shared by four faces)
+module sup_strips2d() offset(r=0.9) offset(r=-0.9) difference() {
+    intersection() { inlay_shadow2d(); translate([inlay_s + sup_span[0], sup_zb]) square([sup_span[1] - sup_span[0], inlay_h + 5]); }
+    minkowski() { inlay2d(); square([2*sup_xy, 2*sup_z], center=true); }
+}
+module sup_tabs2d() for (z=[sup_zb + 10 : 9 : sup_zb + 46]) translate([inlay_s + sup_stem - sup_tab[0]/2, z]) square(sup_tab);
+module inlay_support() {
+    // the strips end inside the plate, and the plate is 0.3 larger all round than their hull: no face of one
+    // lies in, or is tangent to, a face of the other (that left edges shared by four faces)
+    intersection() { wrapi() sup_strips2d(); difference() { ellipsoid(sup_front); ellipsoid(inlay_d + sup_back - 0.3); } }
+    intersection() { wrapi() offset(delta=0.3) hull() sup_strips2d(); difference() { ellipsoid(inlay_d + 0.3); ellipsoid(inlay_d + sup_back); } }
+    intersection() { wrapi() sup_tabs2d(); difference() { ellipsoid(inlay_d - inlay_back - 0.2); ellipsoid(inlay_d + 0.5); } }
+    intersection() {
+        ellipsoid(inlay_d + 0.75);
+        rotate([0, 0, sup_ang]) rotate([90, 0, 0]) linear_extrude(0.9, center=true) polygon([[70, sup_zb], [93, sup_zb], [93, sup_zb + 44]]);
+    }
+    intersection() { ellipsoid(inlay_d + 0.6); rotate([0, 0, sup_ang]) translate([72, -16, sup_zb]) cube([21, 32, 0.4]); }
+}
 
 module solid(sup=false, w="all") { difference() { shell(); slot_cut(); inlay_pocket(); if (w != "none") pockets(w == "test"); foot_recesses(); } if (sup) fins(); }
 
@@ -298,7 +334,7 @@ else if (part == "slot_test") slot_test();
 else if (part == "slot_test_bowl") difference() { test_bowl(); base_slab(); }
 else if (part == "slot_test_accent") intersection() { accent(); test_sector(); }
 else if (part == "slot_test_view") { color(wood) test_bowl(); color(silk) intersection() { accent(); test_sector(); } }
-else if (part == "sup2d") difference() { slot2d(); fins2d(); }
+else if (part == "fin_view") difference() { slot2d(); fins2d(); }
 else if (part == "slot2d") slot2d();
 else if (part == "fins2d") fins2d();
 else if (part == "pocket_view") color(wood) difference() { shell(); pockets(); translate([0,0,4]) cylinder(r=200, h=200); }
@@ -315,6 +351,12 @@ else if (part == "inlay_test") translate([0, 0, 6]) to_bed() intersection() {
     rotate([0, 0, inlay_a]) linear_extrude(200) polygon([[0,0], 200*[cos(17), -sin(17)], 200*[cos(17), sin(17)]]);
     translate([0, 0, inlay_z - 6]) cylinder(r=200, h=inlay_h + 12);
 }
+else if (part == "inlay_support") translate([0, 0, inlay_grow + inlay_dip]) to_bed() inlay_support();
+// must come out empty: no support inside the letter's outline anywhere in front of its back 0.4 mm
+else if (part == "inlay_front_check") intersection() { inlay_support(); wrapi() inlay2d(); difference() { ellipsoid(-3); ellipsoid(inlay_d - inlay_back - 0.4); } }
+else if (part == "inlay_tab_check") intersection() { inlay_support(); inlay_part(); }   // only the tabs' bite
+else if (part == "inlay_view") translate([0, 0, inlay_grow + inlay_dip]) to_bed() { color(rose) inlay_part(); color([0.55,0.6,0.65]) inlay_support(); }
+else if (part == "sup2d") { color("gold") inlay2d(); color("gray") translate([0,0,-1]) sup_strips2d(); color("red") translate([0,0,1]) sup_tabs2d(); }
 else if (part == "inlay2d") inlay2d();
 // texture test: a 32 degree slice of the plain wall on the side away from the L, floor to rim, upright as the bowl prints
 else if (part == "texture_test") intersection() {

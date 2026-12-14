@@ -96,9 +96,26 @@ it bridges over them.
 
 ### The inlay
 
-`yarn_bowl_inlay.stl` is the L, cut from the bowl's own wall so it carries the curve and the
-carving. Print it **standing up, as the file loads**, with a brim: its layers then line up with
-the bowl's. It is 46 mm wide, 50 mm tall and between 1.1 and 2.6 mm thick.
+<img src="img/inlay_support.png" width="380">
+
+Open **`yarn_bowl_inlay_print.3mf`**. It is the L (rose) and a modelled support (grey) as one
+object, with its settings embedded: P2S, 0.2 mm layers, **Super Tack plate**, slicer supports
+**off**, brim **off**, four walls, a slow outer wall and seams at the back. Sliced with Bambu
+PLA Silk+ it comes to **32 minutes and 4.7 g**, with no slicer support in the G-code. For
+another colour or material, change the filament in Studio and nothing else.
+
+The letter is cut from the bowl's own wall, so it carries the curve and the carving, and it
+prints standing on its foot so its layers line up with the bowl's. It is 46 mm wide, 50 mm tall
+and between 1.1 and 2.6 mm thick. The support never touches its front:
+
+- two strips stand beside the stem, under the overhanging top serifs, 0.4 mm clear of the
+  letter's edges and one layer below the serifs;
+- a plate behind the stem joins them, with a gusset and a pad for the bed;
+- five small tabs tie the plate to the **back** of the stem, which is the glue face.
+
+After printing, rock the support backwards: the tabs snap, and the strips fall away from under
+the serifs. Shave the five tab stubs off the back with a knife so the letter sits flat.
+`yarn_bowl_inlay.stl` and `yarn_bowl_inlay_support.stl` are the two parts on their own.
 
 The pocket is 0.15 mm larger all round and 2.7 mm deep at most. Press the letter in dry first.
 It should go in with light finger pressure and sit flush. Being separate, it can be tried in
@@ -148,7 +165,8 @@ in each tip and push a wedge in beside it. It is unprinted, so the wedge grip is
 
 ```sh
 make            # the four part STLs and the inlay
-make print      # yarn_bowl.3mf
+make print      # yarn_bowl.3mf, yarn_bowl_inlay_print.3mf (needs Bambu Studio)
+make check-inlay  # slice the inlay file: time, grams, bed, and that no slicer support appears
 make tests      # slot test 3MF, texture test and inlay fit test STLs
 make tools      # sanding_bow.stl
 make images     # README pictures -> img/*.png, from render.scad
@@ -160,7 +178,7 @@ The carved wall is slow: allow about 15 minutes for each print file. Any single 
 openscad --backend=manifold -D 'part="base"' -o out.stl yarn_bowl.scad
 ```
 
-`part` is `full`, `bowl`, `base`, `block`, `accent`, `inlay`, `inlay_test`, `whole_body`, `slot_test_bowl`,
+`part` is `full`, `bowl`, `base`, `block`, `accent`, `inlay`, `inlay_support`, `inlay_test`, `whole_body`, `slot_test_bowl`,
 `slot_test_base`, `slot_test_block`, `slot_test_accent`, `texture_test`, or one of the views and
 checks listed at the end of the file. `texture` is `carved`, `ripple`, `flutes`, `facets`,
 `twist`, `diamonds` or `none`. `inlay_font` takes any installed typeface. `slot_style = "script"`

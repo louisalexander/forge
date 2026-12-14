@@ -22,6 +22,19 @@ GAP = 10.0
 PLATE = 256.0
 
 
+def open_edges(tris):
+    """Edges not shared by exactly two faces, with vertices rounded as mesh_xml writes them."""
+    count = {}
+    for t in tris:
+        p = [(round(t[3 * k], 5), round(t[3 * k + 1], 5), round(t[3 * k + 2], 5)) for k in range(3)]
+        if len(set(p)) < 3:
+            continue
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            e = (p[a], p[b]) if p[a] < p[b] else (p[b], p[a])
+            count[e] = count.get(e, 0) + 1
+    return sum(1 for c in count.values() if c != 2)
+
+
 def main():
     args = sys.argv[1:]
     stack = "--stack" in args
@@ -42,7 +55,11 @@ def main():
         for p in parts.split(","):
             path, ext = p.rsplit("@", 1)
             # @N is a filament; @blocker makes the part a support blocker (no supports inside its volume)
-            plist.append((Path(path).stem, read_stl(path), 0 if ext == "blocker" else int(ext)))
+            tris = read_stl(path)
+            bad = open_edges(tris)
+            if bad:
+                print(f"WARNING: {path}: {bad} edges not shared by exactly two faces (Bambu Studio will call it non-manifold)")
+            plist.append((Path(path).stem, tris, 0 if ext == "blocker" else int(ext)))
         objs.append((name, plist, obj_opts))
 
     # layout: each object's own bounds come from all its parts

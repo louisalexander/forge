@@ -91,3 +91,13 @@ The owner went off the cursive letter, and wanted a better trap for the yarn tha
 - Checks: `yarn_bowl.stl` 242.1 cm3, one body plus the ring between the bands; base unchanged with six sealed channels; inlay one body, 0.9 cm3, 8.3 x 45.7 x 50.5 mm; inlay test one body, 12.8 cm3; slot test one body plus the two rim-gap pieces. No loose pieces.
 - Considered and dropped: curl on the L's tail (small and full-size L), the L's loops as needle rests (top loop has no cradle), an engraved L beside the swirl.
 - Not sliced, not printed. The inlay fit, the 1.1 mm thin spots and the swirl's 5 mm tongue are untested.
+
+### A modelled support and a print file for the inlay (2026-12-13)
+
+- `part="inlay_support"` / `yarn_bowl_inlay_support.stl`: two strips in the letter's plane under the top serifs (`sup_xy = 0.4` from the edges, `sup_z = 0.2` under the serifs, starting `sup_front = 1.2` behind the uncarved surface), a plate behind the stem (0.4 clear of the back, ending `sup_back = 1.2` behind the pocket floor), a 0.9 mm gusset and a 0.4 mm pad, and five tabs `sup_tab = [1.6, 0.6]` biting 0.2 into the back of the stem. Why modelled: slicer supports cannot be kept off one face, and the front is the face that shows. `sup_span` and `sup_stem` are measured for Cochin at `inlay_h = 50`.
+- Checks: `inlay_front_check` is empty (no support inside the letter's outline in front of its back 0.4 mm); `inlay_tab_check` is the five tab bites only; the support is one body, 2.9 cm3, 33 x 25 x 49 mm.
+- The inlay now loads with its front towards the plate's front (`to_bed()` turned a quarter turn), so `seam_position = back` hides the seams.
+- `print_profile.py` + `make print` -> `yarn_bowl_inlay_print.3mf`: P2S 0.4, 0.20 Standard, Bambu PLA Silk+, `curr_bed_type = Supertack Plate` (35 C), `enable_support = 0`, `brim_type = no_brim`, `wall_loops = 4`, `outer_wall_speed = 60`, `seam_position = back`.
+- `make check-inlay` (Bambu Studio CLI): 31 m 51 s, 4.68 g, Supertack Plate, 0 support lines in the G-code.
+- Bambu Studio reported 7 non-manifold edges and reversed faces on the first file. Cause: the strips' rounded corners were tangent to the plate's outline and their back faces lay in the plate's back face, leaving edges shared by four faces. Fix: the strips stop 0.3 short of the plate's back, the plate is 0.3 larger all round than the strips' hull, and the strips are opened by 0.9 instead of 0.5. `pack_plate.py` now warns about any part with an edge not shared by exactly two faces; all thirteen STLs pass.
+- Not printed. Untested: whether the tabs print and snap cleanly, bed hold of the foot without a brim, the serif undersides over a 0.2 gap.
