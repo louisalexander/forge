@@ -150,7 +150,7 @@ the carved bowl, but the slot, the pocket and the pause are identical, so they s
 
 ## Test pieces
 
-Print these before the bowl. Both are cut from the real model, so they always match it.
+Print these before the bowl. All are cut from the real model, so they always match it.
 
 | | |
 |---|---|
@@ -166,6 +166,14 @@ the holes.
 `yarn_bowl_inlay_test.stl` is the patch of wall round the L's pocket, 55 × 62 mm, printed
 standing up with a brim. Print it in the bowl's filament, print the inlay, and try the fit and
 the colours before the bowl exists.
+
+<img src="img/sanding_test.png" width="430">
+
+`yarn_bowl_sanding_test.stl` (carved) and `yarn_bowl_sanding_test_smooth.stl` are just the swirl,
+50 × 12 × 46 mm, for trying supports, sanding and finishes. The patch stands as the bowl prints and
+its layers fall at the bowl's own heights at 0.20 mm, so the overhangs are the bowl's. It carries no
+settings: turn supports on and add a 5 mm brim, because it stands on the 5 mm wall. About 30 min and
+7 g in PLA Wood with tree supports. The sandpaper threads in from the open left edge.
 
 The texture test shows how the carving looks in your filament at the bowl's own layer
 orientation.

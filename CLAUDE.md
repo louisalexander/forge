@@ -36,7 +36,7 @@ cd freezer-bin && make print              # freezer_bin_print.3mf (SUNLU PETG 2.
 cd freezer-bin && make freezer_bin_low_print.3mf && make check-low check-low-divider   # the low bin (freezer_bin_low.scad)
 cd stocking-hanger && make && make check  # STL + 6 mm grip test; tip-clearance check
 cd stocking-hanger && make MANTLE=25.4    # any mantle thickness from one parameter
-cd yarn-bowl && make print && make tests  # yarn_bowl.3mf (bowl, base, accent, support blocker); slot + texture tests; ~15 min each
+cd yarn-bowl && make print && make tests  # yarn_bowl.3mf (bowl, base, accent, support blocker); slot, texture, inlay + sanding tests; ~15 min each
 cd yarn-bowl && make tools                # sanding_bow.stl
 cd yarn-bowl && make check-inlay          # slice yarn_bowl_inlay_print.3mf (modelled support, Super Tack): time, grams, no slicer support
 cd yarn-bowl && make check-inlay-fine     # the same for yarn_bowl_inlay_print_fine.3mf (0.08 mm layers)

@@ -121,3 +121,12 @@ The inlay had been cut from the carved wall, so the gouges ran across the letter
 - Bambu Studio reported "reversed faces detected" on `yarn_bowl_smooth.3mf`. Cause: `pack_2color.py` wrote vertices with `%g` (six significant digits), so on a 190 mm part vertices closer than about 0.001 mm were written as the same point. Merged, that left thousands of collapsed triangles and four backwards edges in the bowl body of `yarn_bowl.3mf`, `yarn_bowl_smooth.3mf` and `yarn_bowl_slot_test.3mf`. Fix: `%.5f`. All five 3MFs repacked; read back with equal vertices merged, every part has 0 collapsed triangles, 0 bad edges, 0 backwards edges. The STLs were never affected.
 - `yarn_bowl_inlay_print_fine.3mf`: the same inlay and support with `0.08mm High Quality @BBL P2S` (`INLAY_PROCESS`), same overrides. `make check-inlay-fine`: 1 h 17 m, 4.64 g, layer height 0.08, 0 support lines. Not printed.
 - The pause for the weights assumes the bowl at 0.20 mm (z = 5.6, pause at layer 29). 0.16 mm gives layer 36 and 0.08 mm layer 71; 0.24 and 0.12 mm have no layer boundary at 5.6.
+
+### Sanding test (2026-12-17)
+
+`part="sanding_test"`: the swirl only, a 30 degree patch centred on s = -17 (`sand_a`), z 38 to 84, for trying supports, sanding and finishes in PLA Wood without printing the slot test. 38 mm is a layer boundary at 0.20, so the layers fall where the bowl's do. Two files, carved and smooth (`texture="none"`).
+
+- 49.1 x 11.6 x 46 mm, 6.4 cm3 (carved); 49.4 x 12.2 x 46 mm, 7.9 cm3 (smooth); one body each, meshes clean.
+- Trial slice, Bambu PLA Wood, 0.20 mm Standard, tree(auto) supports, 5 mm outer brim: carved 29 m 36 s, 7.03 g; smooth 32 m 16 s, 7.46 g.
+- Seen in the render: the quarter-round on the slot edge is measured from the uncarved surface, so where the carving is deep it removes most of the outside rounding. The smooth patch keeps all of it.
+- Not printed.

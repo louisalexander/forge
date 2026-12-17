@@ -313,6 +313,7 @@ module full() { color(wood) bowl(false); color(silk) accent(); if (inlay) color(
 echo(pause_at_z = weight_skin + weight_h, segments = [for (r=weight_rows) r[1]] * [for (r=weight_rows) 1]);
 
 // ---------- tests ----------
+sand_a = 180 - 17/bowl_a*180/PI;   // direction the sanding test patch faces: its centre is at s = -17
 // the test piece carries one whole weight pocket (the one facing -x), on a tab of floor
 module test_bowl() intersection() { bowl(supports, "test"); test_sector(); }
 module slot_test() { test_bowl(); intersection() { accent(); test_sector(); } }
@@ -357,6 +358,16 @@ else if (part == "inlay_test") translate([0, 0, 6]) to_bed() intersection() {
     bowl();
     rotate([0, 0, inlay_a]) linear_extrude(200) polygon([[0,0], 200*[cos(17), -sin(17)], 200*[cos(17), sin(17)]]);
     translate([0, 0, inlay_z - 6]) cylinder(r=200, h=inlay_h + 12);
+}
+// sanding test: just the swirl, 50 mm of wall and 46 mm tall, upright and facing the front of the plate. The left
+// edge is where the slot comes in from the scoop, so a sanding strip threads in as it does on the bowl. The patch
+// starts on a layer boundary of the bowl (38 = 190 layers of 0.2), so the overhangs slice the same.
+else if (part == "sanding_test") translate([0, 88, -38]) rotate([0, 0, 90 - sand_a]) rotate([0, 0, 180]) difference() {
+    intersection() {
+        shell();
+        rotate([0, 0, sand_a]) translate([0, 0, 38]) linear_extrude(46) polygon([[0,0], 200*[cos(15), -sin(15)], 200*[cos(15), sin(15)]]);
+    }
+    slot_cut();
 }
 else if (part == "inlay_support") translate([0, 0, inlay_grow + inlay_dip]) to_bed() inlay_support();
 // must come out empty: no support inside the letter's outline anywhere in front of its back 0.4 mm

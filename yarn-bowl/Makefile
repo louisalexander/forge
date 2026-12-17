@@ -105,13 +105,20 @@ check-inlay: yarn_bowl_inlay_print.3mf
 	@grep -m1 -h "curr_bed_type" .build/print/slice/*.gcode || true
 	@echo "support lines in g-code: $$(grep -c 'FEATURE: Support' .build/print/slice/*.gcode)"
 
+# sanding test: just the swirl, for trying supports, sanding and finishes; carved and smooth
+tests: yarn_bowl_sanding_test.stl yarn_bowl_sanding_test_smooth.stl
+yarn_bowl_sanding_test.stl: $(SCAD)
+	$(OSC) -D 'part="sanding_test"' -o $@ $<
+yarn_bowl_sanding_test_smooth.stl: $(SCAD)
+	$(OSC) $(SMOOTH) -D 'part="sanding_test"' -o $@ $<
+
 # sanding bow for the slot: the frame and four wedges on one plate, printed flat
 tools: sanding_bow.stl
 sanding_bow.stl: sanding_bow.scad
 	$(OSC) -D 'part="plate"' -o $@ $<
 
 # README images: the bowl views are drawn from the built parts
-images: img/smooth.png img/smooth_front.png img/bowl.png img/front.png img/inlay.png img/inlay_support.png img/inside.png img/weights.png img/bottom.png img/slot_test.png img/texture_test.png img/sanding_bow.png
+images: img/smooth.png img/smooth_front.png img/bowl.png img/front.png img/inlay.png img/inlay_support.png img/inside.png img/weights.png img/bottom.png img/slot_test.png img/texture_test.png img/sanding_test.png img/sanding_bow.png
 IMG = openscad --backend=manifold --render --colorscheme=Tomorrow --viewall --autocenter
 PARTS = yarn_bowl.stl yarn_bowl_base.stl yarn_bowl_accent.stl
 
@@ -134,6 +141,9 @@ img/inlay.png: render.scad $(SCAD) yarn_bowl_inlay.stl yarn_bowl_inlay_test.stl
 img/inlay_support.png: $(SCAD)
 	@mkdir -p img
 	$(IMG) -D 'part="inlay_view"' --camera=0,0,0,62,0,28,0 --imgsize=900,760 -o $@ $<
+img/sanding_test.png: render.scad $(SCAD) yarn_bowl_sanding_test.stl yarn_bowl_sanding_test_smooth.stl
+	@mkdir -p img
+	$(IMG) -D 'view="sanding_test"' --camera=0,0,0,70,0,12,0 --imgsize=1000,600 -o $@ $<
 img/inside.png: render.scad $(SCAD) $(PARTS)
 	@mkdir -p img
 	$(IMG) -D 'view="inside"' --camera=0,0,0,38,0,0,0 --imgsize=1000,860 -o $@ $<

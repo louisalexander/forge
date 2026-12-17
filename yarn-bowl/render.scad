@@ -4,7 +4,7 @@
 include <yarn_bowl.scad>
 part = "none";         // draw nothing from yarn_bowl.scad itself
 
-view = "bowl";         // bowl | front | inside | weights | bottom | slot_test | texture_test | inlay
+view = "bowl";         // bowl | front | inside | weights | bottom | slot_test | texture_test | sanding_test | inlay
 
 steel  = "#b9bdc2";
 rubber = "#2b2b2b";
@@ -47,4 +47,8 @@ if (view == "slot_test") rotate([0, 0, 90]) {
     color(silk) import("yarn_bowl_slot_test_accent.stl", convexity=10);
 }
 
+if (view == "sanding_test") color(wood) {                       // carved on the left, smooth on the right
+    translate([-30, 0, 0]) import("yarn_bowl_sanding_test.stl", convexity=10);
+    translate([30, 0, 0]) import("yarn_bowl_sanding_test_smooth.stl", convexity=10);
+}
 if (view == "texture_test") rotate([0, 0, -90]) color(wood) import("yarn_bowl_texture_test.stl", convexity=10);
