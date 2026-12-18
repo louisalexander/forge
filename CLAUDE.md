@@ -41,6 +41,12 @@ cd yarn-bowl && make tools                # sanding_bow.stl
 cd yarn-bowl && make check-inlay          # slice yarn_bowl_inlay_print.3mf (modelled support, Super Tack): time, grams, no slicer support
 cd yarn-bowl && make check-inlay-fine     # the same for yarn_bowl_inlay_print_fine.3mf (0.08 mm layers)
 cd yarn-bowl && make check-sanding        # slice yarn_bowl_sanding_test_print.3mf (PLA Wood, default supports) and list its settings
+cd lithophane-lamp && make venv            # once: .venv with numpy, Pillow, pytest (system Python has none of them)
+cd lithophane-lamp && make && make tests && make test && make check   # base and cap STLs; fit tests; pytest; stand-in shade vs. base, puck and cap
+cd lithophane-lamp && make preview && make shade   # lit preview and shade from photo/family.jpg -> out/ (git-ignored, never commit)
+cd lithophane-lamp && make print && make print-check   # out/shade_print.3mf: seam painted up one pointed end, P2S settings (NOZZLE=0.4 default, or 0.2); slice and report where the seams are
+cd lithophane-lamp && make print-base                 # lamp_base_print.3mf, lamp_cap_print.3mf, lamp_tests_print.3mf (P2S 0.4, 0.20 mm, Bambu PLA Wood)
+cd lithophane-lamp && make SHADE_W=170     # any outline; pass the same SHADE_W / SHADE_D / TIP_R to every target
 cd <project> && make images               # README pictures -> img/*.png, in every project
 openscad --backend=manifold -D 'part="lid"' -o out.stl trim_case.scad   # any single part
 ```
