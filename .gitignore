@@ -6,6 +6,11 @@ __pycache__/
 .DS_Store
 *.log
 result.json
+.venv/
+
+# lithophane-lamp: the photo and everything made from it stay on the local disk
+lithophane-lamp/photo/
+lithophane-lamp/out/
 
 # trim-kit-case: publish only the v5 case. The rest (v4 remix, older designs, superseded
 # tests, third-party models in ref/) stays on the local disk.
