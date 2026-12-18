@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Flat Bambu Studio profiles for printing the yarn bowl's inlay on a P2S (0.4 nozzle).
+"""Flat Bambu Studio profiles for the yarn bowl's inlay and sanding test on a P2S (0.4 nozzle).
 
   python3 print_profile.py OUTDIR                   -> OUTDIR/machine.json, process.json, filament.json
   python3 print_profile.py --project SEED.3mf OUT   -> OUT: SEED's merged project settings, tidied
+
+PRINT_JOB=sanding picks the sanding test's settings; without it they are the inlay's.
 
 Starts from the profiles Bambu Studio ships, with inheritance resolved, and applies the overrides
 below. Bambu Studio's CLI merges these into the project settings that pack_plate.py embeds.
@@ -35,6 +37,19 @@ PROCESS_SET = {
     "seam_position": "back",
 }
 MACHINE_SET = {}
+
+if os.environ.get("PRINT_JOB") == "sanding":
+    FILAMENT = "Bambu PLA Wood @BBL P2S"
+    PROCESS_SET = {
+        # Supports on, everything else about them at Bambu's defaults for this preset.
+        "enable_support": "1",
+        # the patch stands on a 5 mm wall
+        "brim_type": "outer_only",
+        "brim_width": "5",
+        "curr_bed_type": "Textured PEI Plate",
+        "wall_loops": "4",                       # 1.7 mm of solid wall to sand into
+        "seam_position": "back",                 # the inside of the bowl
+    }
 
 
 def load(kind, name):

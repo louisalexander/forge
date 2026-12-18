@@ -1,7 +1,7 @@
 # Yarn bowl: STLs, the two-colour print file for the whole bowl, and the slot test piece.
 SCAD = yarn_bowl.scad
 OSC  = openscad --backend=manifold --export-format=binstl
-.PHONY: all print tests tools images clean check-inlay check-inlay-fine smooth
+.PHONY: all print tests tools images clean check-inlay check-inlay-fine check-sanding smooth
 
 # the bowl in parts: the base with the weight channels and the bowl above it (dark wood, filament 1),
 # the pale rim and pinstripe (filament 2), and a support blocker over the base
@@ -111,6 +111,27 @@ yarn_bowl_sanding_test.stl: $(SCAD)
 	$(OSC) -D 'part="sanding_test"' -o $@ $<
 yarn_bowl_sanding_test_smooth.stl: $(SCAD)
 	$(OSC) $(SMOOTH) -D 'part="sanding_test"' -o $@ $<
+
+# both sanding tests on one plate with their settings: PLA Wood, brim, supports on at
+# Bambu's default support settings
+SAND = .build/print_sanding
+$(SAND)/project_settings.config: print_profile.py yarn_bowl_sanding_test_smooth.stl
+	PRINT_JOB=sanding python3 print_profile.py $(SAND)
+	$(BAMBU) --slice 0 --outputdir $(CURDIR)/$(SAND)/seed \
+		--load-settings "$(SAND)/machine.json;$(SAND)/process.json" \
+		--load-filaments "$(SAND)/filament.json" \
+		--export-3mf seed.3mf yarn_bowl_sanding_test_smooth.stl > $(SAND)/seed.log 2>&1
+	PRINT_JOB=sanding python3 print_profile.py --project $(SAND)/seed/seed.3mf $@
+tests: yarn_bowl_sanding_test_print.3mf
+yarn_bowl_sanding_test_print.3mf: yarn_bowl_sanding_test.stl yarn_bowl_sanding_test_smooth.stl $(SAND)/project_settings.config pack_plate.py
+	python3 pack_plate.py --gap 25 --settings $(SAND)/project_settings.config $@ "SandingCarved=yarn_bowl_sanding_test.stl@1" "SandingSmooth=yarn_bowl_sanding_test_smooth.stl@1"
+check-sanding: yarn_bowl_sanding_test_print.3mf
+	@mkdir -p $(SAND)/slice
+	@$(BAMBU) --slice 0 --outputdir $(CURDIR)/$(SAND)/slice $< > $(SAND)/slice.log 2>&1; echo "slicer exit $$?"
+	@grep -h -m1 "total estimated time" $(SAND)/slice/*.gcode
+	@grep -h -m1 "total filament weight" $(SAND)/slice/*.gcode
+	@grep -h -E "^; (curr_bed_type|filament_settings_id|support_type|support_style|brim_type|brim_width|layer_height|wall_loops|enable_support|support_interface_top_layers|support_interface_spacing|support_object_xy_distance|support_threshold_angle|support_top_z_distance) =" $(SAND)/slice/*.gcode
+	@echo "support lines in g-code: $$(grep -c 'FEATURE: Support' $(SAND)/slice/*.gcode)"
 
 # sanding bow for the slot: the frame and four wedges on one plate, printed flat
 tools: sanding_bow.stl

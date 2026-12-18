@@ -169,11 +169,16 @@ the colours before the bowl exists.
 
 <img src="img/sanding_test.png" width="430">
 
-`yarn_bowl_sanding_test.stl` (carved) and `yarn_bowl_sanding_test_smooth.stl` are just the swirl,
-50 × 12 × 46 mm, for trying supports, sanding and finishes. The patch stands as the bowl prints and
-its layers fall at the bowl's own heights at 0.20 mm, so the overhangs are the bowl's. It carries no
-settings: turn supports on and add a 5 mm brim, because it stands on the 5 mm wall. About 30 min and
-7 g in PLA Wood with tree supports. The sandpaper threads in from the open left edge.
+**`yarn_bowl_sanding_test_print.3mf`** is just the swirl, 50 × 12 × 46 mm, carved and smooth side by
+side, for trying supports, sanding and finishes. The patch stands as the bowl prints and
+its layers fall at the bowl's own heights at 0.20 mm, so the overhangs are the bowl's. The settings are
+embedded: P2S, Bambu PLA Wood, textured PEI, 0.20 mm, four walls, a 5 mm brim, and
+supports on at **Bambu's default settings**, which print as organic trees. The swirl's tongue stands
+on its support alone for 28 layers, so check in the preview that it is held if you change them. If a
+support sticks, cut it up; don't pry against the tongue.
+Sliced, the pair takes **1 h 7 min and 19 g**. The sandpaper threads in from the open left edge.
+`yarn_bowl_sanding_test.stl` (carved) and `yarn_bowl_sanding_test_smooth.stl` are the pieces alone,
+with no settings.
 
 The texture test shows how the carving looks in your filament at the bowl's own layer
 orientation.
@@ -193,6 +198,7 @@ in each tip and push a wedge in beside it. It is unprinted, so the wedge grip is
 make            # the four part STLs and the inlay
 make print      # yarn_bowl.3mf, yarn_bowl_smooth.3mf, yarn_bowl_inlay_print.3mf (needs Bambu Studio)
 make smooth     # just the smooth variant
+make check-sanding  # slice the sanding test file and list its settings
 make check-inlay  # slice the inlay file: time, grams, bed, and that no slicer support appears
 make tests      # slot test 3MF, texture test and inlay fit test STLs
 make tools      # sanding_bow.stl

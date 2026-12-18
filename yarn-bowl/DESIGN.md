@@ -130,3 +130,55 @@ The inlay had been cut from the carved wall, so the gouges ran across the letter
 - Trial slice, Bambu PLA Wood, 0.20 mm Standard, tree(auto) supports, 5 mm outer brim: carved 29 m 36 s, 7.03 g; smooth 32 m 16 s, 7.46 g.
 - Seen in the render: the quarter-round on the slot edge is measured from the uncarved surface, so where the carving is deep it removes most of the outside rounding. The smooth patch keeps all of it.
 - Not printed.
+
+### Print file for the sanding test (2026-12-17)
+
+`yarn_bowl_sanding_test_print.3mf`: the carved and smooth patches 25 mm apart (`pack_plate.py --gap`), with settings from `PRINT_JOB=sanding print_profile.py`: PLA Wood, textured PEI, 0.20 mm, `wall_loops` 4, `outer_only` brim 5 mm, seam back.
+
+Support styles compared by slicing the smooth patch (time, total grams):
+
+| Style | Time | Grams | Where it goes |
+|---|---|---|---|
+| tree(auto) default | 37 m 13 s | 9.95 | trunks up both faces, a narrow contact at each roof |
+| tree(auto) slim | 36 m 11 s | 10.41 | the same |
+| normal(auto) grid | 33 m 54 s | 9.68 | plugs, plus a block in front of the face |
+| normal(auto) snug | 32 m 6 s | 8.93 | plugs inside the slot, full contact along the roofs; also rests on the slot floors |
+
+Chosen: snug, Z distance 0.2 top and bottom, 3 top interface layers. `make check-sanding`: 55 m 37 s, 17.34 g for the pair.
+
+### Sanding test, first print: supports welded on (2026-12-17)
+
+Result: the supports could not be removed. Likely causes are the settings above: a gap of one layer in the same material, three dense interface layers, contact on the slot floors too, and 0.35 mm at the sides. Bambu's PLA Wood preset has the same 220 C and flow as PLA Basic, so the wood is probably not the main cause.
+
+What needs support (STL cut at 0.2 mm layers): two places start in mid-air, the bottom of the outer turn (z +11.8, 21 mm2) and the tip of the tongue (z +22.6, 6 mm2). Elsewhere the overhang reaches about 2 mm at most, at the top of the slot (z +40).
+
+New settings, still PLA Wood only:
+
+| Setting | First print | Now |
+|---|---|---|
+| `support_top_z_distance`, `support_bottom_z_distance` | 0.2 | 0.25 carved, 0.30 smooth |
+| `support_interface_top_layers` / `_bottom_layers` | 3 / 2 | 2 / 0 |
+| `support_interface_spacing` | 0.5 | 1 |
+| `support_object_xy_distance` | 0.35 | 0.8 |
+| `support_threshold_angle` | 30 | 20 |
+
+- Smooth patch, read from the G-code: support lines under a roof cover about 15 mm2, was 37.
+- `make check-sanding`: 53 m 29 s, 16.80 g; the G-code has the 0.25 and 0.30 gaps on their own pieces. Not printed.
+- If the undersides come out too rough: a Support for PLA/PETG interface at zero gap, through the AMS.
+- Don't print the bowl with the first settings.
+
+### Sanding test, second print: the tongue failed; tree supports (2026-12-17)
+
+Result: printed with the wood-only settings above, switched to organic tree in Bambu Studio; the tip of the swirl did not print.
+
+- The tongue starts at z +22.6 as 6 mm2 and joins the rest at z +28.2, so it stands on its support alone for 28 layers. The open contact lines (`support_interface_spacing` 1) and 0.8 mm side clearance left support lines under only about 55% of it with organic trees. Likely cause: too little to hold on to.
+- Gaps read from the G-code under the tongue: organic gives 0.2 for any setting from 0.2 to 0.3. Slim gives 0.2 at 0.2 and 0.3 at 0.3, but 0.5 at 0.22 and 0.25. So the 0.25 / 0.30 comparison does not carry over to trees.
+- Now: `tree(auto)`, gap 0.2, `support_interface_top_layers` 3, `_bottom_layers` 0, `support_interface_spacing` 0.5, `support_object_xy_distance` 0.35, `support_threshold_angle` 30. Carved patch `tree_organic`, smooth patch `tree_slim`.
+- Support under the tongue's first layer: 72% organic, 69% slim. `make check-sanding`: 1 h 6 m 41 s, 19.92 g. Not printed.
+- If the tongue still fails: model a thin snap-off tab from its tip to the slot floor.
+
+### Sanding test: support settings back to Bambu's defaults (2026-12-17)
+
+All support overrides are gone, per object too; only `enable_support = 1` is set. The preset's defaults: `tree(auto)`, style `default`, Z distance 0.2, interface layers 2 top and 2 bottom, spacing 0.5, side clearance 0.35, threshold 30. Style `default` slices to the same time, weight and support length as `tree_organic`.
+
+- Support under the tongue's first layer: 76% carved, 78% smooth, at 0.2 mm. `make check-sanding`: 1 h 7 m 23 s, 19.32 g. Not printed.

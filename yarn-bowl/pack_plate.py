@@ -10,6 +10,7 @@ a 256 mm plate and sitting on the bed.
 
 Options (before OUT.3mf):
   --stack              lay the objects out front to back instead (for long parts)
+  --gap MM             space between objects (leave room for brims and supports)
   --settings FILE      embed FILE as Metadata/project_settings.config (Bambu project settings)
 """
 import sys
@@ -18,7 +19,7 @@ from pathlib import Path
 
 from pack_2color import bounds, mesh_xml, read_stl
 
-GAP = 10.0
+GAP = 10.0      # default; --gap changes it
 PLATE = 256.0
 
 
@@ -40,6 +41,11 @@ def main():
     stack = "--stack" in args
     if stack:
         args.remove("--stack")
+    gap = GAP
+    if "--gap" in args:
+        i = args.index("--gap")
+        gap = float(args[i + 1])
+        del args[i:i + 2]
     settings_file = None
     if "--settings" in args:
         i = args.index("--settings")
@@ -65,7 +71,7 @@ def main():
     # layout: each object's own bounds come from all its parts
     boxes = [bounds([t for _, tris, _ in plist for t in tris]) for _, plist, _ in objs]
     ax = 2 if stack else 0                        # layout axis: y when stacking, else x
-    total = sum(b[ax + 1] - b[ax] for b in boxes) + GAP * (len(objs) - 1)
+    total = sum(b[ax + 1] - b[ax] for b in boxes) + gap * (len(objs) - 1)
     pos = (PLATE - total) / 2
 
     mesh_parts, components, items, settings = [], [], [], []
@@ -74,10 +80,10 @@ def main():
     for (name, plist, obj_opts), (x0, x1, y0, y1, z0, _) in zip(objs, boxes):
         if stack:
             tx, ty = PLATE / 2 - (x0 + x1) / 2, pos - y0
-            pos += (y1 - y0) + GAP
+            pos += (y1 - y0) + gap
         else:
             tx, ty = pos - x0, PLATE / 2 - (y0 + y1) / 2
-            pos += (x1 - x0) + GAP
+            pos += (x1 - x0) + gap
         tz = -z0
         comp_lines, part_cfg = [], []
         for k, (pname, tris, ext) in enumerate(plist, start=1):
